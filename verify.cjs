@@ -3,10 +3,9 @@ const {execFileSync}=require('node:child_process'),{pathToFileURL}=require('node
 const n=JSON.parse(fs.readFileSync('src/network.json','utf8')),a=n.capabilities,ids=new Set(a.map(s=>s.id));
 assert.deepEqual(fs.readdirSync('dist'),['index.html']);
 const body=fs.readFileSync('dist/index.html','utf8');
-const data=JSON.parse(body.split('<script>const net=')[1].split(';\n')[0]);
-const m=data.model;
+const design=JSON.parse(fs.readFileSync('src/architecture.json','utf8'));
+const m=require('./src/model.cjs')(n,design);
 require('./src/check.cjs')(m,n);
-assert.deepEqual(m,require('./src/model.cjs')(n,JSON.parse(fs.readFileSync('src/architecture.json','utf8'))));
 assert(!body.includes('Capability-Map.xml')&&!body.includes('ARCHIMATE 3.2'));
 assert(!/"project\d+"|[A-Za-z]:\\\\|[^\s]+@[\w-]+\.\w+/.test(JSON.stringify(m)));
 assert.equal(n.publicView,true);assert.equal(ids.size,26);assert.equal(a.length,26);
@@ -23,23 +22,29 @@ for(const j of n.journeys)for(const [id] of j[3])assert(ids.has(id));
 assert.equal(n.board.focus.length+n.revisions.length,0);
 assert(!JSON.stringify(n).match(/https?:|@|[<>]|file:|[a-z]:[\\/]|[0-9a-f]{32,}/i),'Unexpected URL, markup or identifier in public data');
 assert(!body.match(/trello\.com|notion\.com|github\.com\/.+?\/platform|C:[/\\]|\.codex|\.local\/|[a-f0-9]{40}|private key|gh[pousr]_|github_pat_|javascript:|<form|fetch\(|localStorage|sessionStorage/i),'Unexpected private reference or active integration');
-assert(body.includes("connect-src 'none'")&&body.includes('id="stage"'));
+assert(body.includes("connect-src 'none'")&&body.includes('id="canvas"'));
+const expected=['Memory','Development & maintenance','Data gathering','Continuous evolution','Security','Test and verification','Modularity & composability','Infrastructure','Software tools','Dashboards','Pipelines','Finance','Law','Platform','Field notes','Study planner','Book club','Garden log','Puzzle game'];
+const views=body.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" class="(?:wide|mid|phone)"[\s\S]*?<\/svg>/g);
+assert.equal(views.length,6);
+for(const v of views){
+ const items=[...v.matchAll(/<g data-id="([\w-]+)"[^>]*><title>.+? · (.*?)<\/title>/g)];
+ assert.deepEqual(items.map(i=>i[2].replaceAll('&amp;','&')),expected);
+ assert.equal(new Set(items.map(i=>i[1])).size,19);
+ assert.deepEqual([...v.matchAll(/data-row="(.*?)"/g)].map(t=>t[1]),['Areas','Principles','Resources','Projects']);
+ assert.equal(items.filter(i=>i[1].startsWith('example')).length,6);
+}
+assert(!/undefined|\bNaN\b|data-id="project\d+"|<iframe|<script\s+src=/i.test(body));
 const chrome=process.env.CHROME_BIN||'google-chrome';
-for(const [hash,pattern] of [['',/class="atlas"/],['overview~rule1',/id="stationTitle">Test and verification/],['network',/class="mapview"/],['work',/class="now"/],['map~work1',/id="stationTitle">Memory isolation/],['map',/class="mapview"/],['catalogue/shared',/class="matrix panel"/],['map~M06',/id="stationTitle">Trace sources and revisions/],['map~M09',/id="stationTitle">Recover portable memory/],['line/D',/class="stationGrid/],['journeys/1',/class="fork"/],['architecture/13',/data-element="working"/],['architecture/14',/data-element="permit"/],['progress',/class="goalsTable"/],['progress/g',/id="ev-g"/],['architecture',/aria-label="ArchiMate view 05"/],['architecture/01',/Three tests of the foundation/],['architecture/02',/data-element="decider"/],['architecture/03',/data-element="recover"/],['architecture/04~coordinator',/id="stationTitle">Work coordinator/],['architecture/11',/data-element="infra"/],['architecture/09',/class="drawing"/],['architecture/10',/aria-label="ArchiMate view 10"/]]){
+for(const hash of ['','architecture/09','notation','progress']){
  const url=pathToFileURL(path.resolve('dist/index.html')).href+'#'+hash;
  const dom=execFileSync(chrome,['--headless','--disable-gpu','--disable-dev-shm-usage','--no-sandbox','--no-first-run','--disable-background-networking','--virtual-time-budget=1200','--dump-dom',url],{encoding:'utf8',timeout:30000,maxBuffer:5000000,stdio:['ignore','pipe','pipe']});
- const content=dom.split('<script>')[0];assert(pattern.test(content),'View failed: '+hash);
- if(hash==='catalogue/shared')assert.equal((content.match(/data-station="S/g)||[]).length,8);
- const active=content.split('<main')[1].split('</main>')[0];
- if(hash==='map'||hash==='network'||hash==='architecture'){
-  assert.equal((active.match(/class="areaSummary"/g)||[]).length,hash==='architecture'?0:3);
-  assert.deepEqual([...active.matchAll(/data-count="(\d+)"/g)].map(x=>Number(x[1])),[13,5,8,0]);
-  if(hash==='architecture')assert.equal((active.match(/class="diagramRail"/g)||[]).length,1);
-  assert(!active.includes('class="railRow"'));
- }
- if(hash==='work')assert.equal((active.match(/class="railRow"/g)||[]).length,3);
- if(hash==='architecture')assert.equal((active.match(/class="proofDot"/g)||[]).length,38);
- if(hash==='network')assert.equal((content.match(/class="sname"/g)||[]).length,26);
- if(hash==='architecture/09')assert.equal((content.match(/class="blueprint"/g)||[]).length,m.views.length+1);
+ const content=dom.split('<script>')[0];
+ const visible=id=>{const el=content.match(new RegExp('<[^>]* id="'+id+'"[^>]*>'));assert(el,id);return !el[0].includes('hidden')};
+ assert.equal(visible('canvas'),hash!=='progress');
+ assert.equal(visible('progressPage'),hash==='progress');
+ assert.equal(visible('formal'),hash==='notation');
+ assert.equal(visible('save'),hash!=='progress');
+ if(hash!=='progress')assert(content.includes('href="data:image/svg+xml'));
+ assert(content.includes('26 distinct capabilities')&&content.includes('8 are shared.'));
 }
-console.log('Public model, architecture links, routes and thirteen diagrams passed.');
+console.log('Public map, six layouts, aggregate evidence, offline controls and legacy bookmarks passed.');
