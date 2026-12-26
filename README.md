@@ -12,4 +12,4 @@ The status key distinguishes proposed capabilities, limited rehearsals, known ga
 
 Run `node build.cjs` with Node.js 22 or newer and open `dist/index.html`. Run `node verify.cjs` with Google Chrome installed. Set `CHROME_BIN` if needed.
 
-Pull requests build and run the checks. Changes on main run the same checks before deployment to GitHub Pages. Only the generated site in `dist` is published. No project integrations or credentials are required by the site.
+Pull requests build and run the checks. Changes on main run the same checks before deployment to GitHub Pages. The publish job copies the checked page to the `gh-pages` branch, requests a Pages build and compares the public response to the tested artifact. Only `dist/index.html` is published. No project integrations or credentials are required by the site.

@@ -17,25 +17,60 @@ jobs:
           persist-credentials: false
       - run: node build.cjs
       - run: node verify.cjs
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: ./dist
+          name: checked-dashboard
+          path: dist/index.html
+          if-no-files-found: error
+          retention-days: 7
   publish:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     permissions:
+      contents: write
       pages: write
-      id-token: write
     concurrency:
-      group: pages
+      group: publish-transit
       cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy the checked site
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v7
+        with:
+          name: checked-dashboard
+          path: dist
+      - name: Publish only the checked HTML to the Pages source branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$(gh api "$repo/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "A newer main commit supersedes this build."
+            exit 0
+          fi
+          path="$repo/contents/index.html"
+          previous=$(gh api "$path?ref=gh-pages" --jq .sha)
+          if [[ "$(git hash-object dist/index.html)" != "$previous" ]]; then
+            jq -n --rawfile site dist/index.html --arg previous "$previous" --arg revision "$GITHUB_SHA" \
+              '{message: ("Publish verified map from " + $revision), branch: "gh-pages", sha: $previous, content: ($site|@base64)}' \
+              | gh api "$path" -X PUT --input - --jq .commit.sha
+          fi
+          gh api "$repo/pages/builds" -X POST --jq .status
+          echo "published=yes" >> "$GITHUB_OUTPUT"
+        id: stage
+      - name: Verify the public page matches the checked artifact
+        if: steps.stage.outputs.published == 'yes'
+        run: |
+          set -euo pipefail
+          url='https://claude-enhancement.github.io/capability-transit/'
+          for attempt in {1..25}; do
+            if curl -fsSL --max-time 12 "$url?revision=$GITHUB_SHA&try=$attempt" -o deployed.html && cmp -s dist/index.html deployed.html; then
+              echo "Public dashboard matches the checked file at $url"
+              exit 0
+            fi
+            sleep 7
+          done
+          echo "::error::The public file did not match the checked build."
+          exit 1
