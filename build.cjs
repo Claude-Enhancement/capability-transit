@@ -3,6 +3,9 @@ const fs=require('node:fs'),path=require('node:path');
 const src=path.join(__dirname,'src'),root=path.join(__dirname,'dist');
 const read=file=>fs.readFileSync(path.join(src,file),'utf8');
 const data=JSON.parse(read('network.json'));
+data.current=JSON.parse(read('current.json'));
+const c=data.current;
+if(c.phase!==data.board.phase||c.asOf!==data.snapshot||c.active.length!==data.board.counts['In progress']||c.active.length!==3||!c.next||!c.after||!c.active.every(t=>t.title&&t.check&&t.detail))throw Error('Refresh the current work view against the snapshot');
 if(data.publicView!==true)throw Error('Public snapshot expected');
 const design=JSON.parse(read('architecture.json'));
 // This target accepts the approved public concept set and no board links or project extensions.

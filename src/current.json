@@ -1,0 +1,23 @@
+{
+  "phase": "M0",
+  "asOf": "2026-12-26",
+  "active": [
+    {
+      "title": "Access review",
+      "check": "Verify that old access has ended",
+      "detail": "A recorded decision does not establish that access has ended. Confirm the effective permissions at the source."
+    },
+    {
+      "title": "Memory isolation",
+      "check": "Test isolation after a restart",
+      "detail": "Temporary checks covered a limited setting. Verify that only authorized sessions can reach memory under normal sign-in conditions and after restarting."
+    },
+    {
+      "title": "Scheduled work",
+      "check": "Confirm retired jobs stay stopped",
+      "detail": "Confirm that required work has been preserved, then verify that obsolete schedules cannot start again. Check access separately."
+    }
+  ],
+  "next": "Verify account protections",
+  "after": "Then check that access is limited to the intended workspace."
+}

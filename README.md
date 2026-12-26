@@ -1,7 +1,9 @@
 # Capability Transit
 
 
-A read-only design for a personal assistant. Follow a goal through the model to see which capability supports it. Open a capability to see its evidence and what would demonstrate it. Nothing in the dashboard grants authority, schedules work or changes a project.
+The read-only landing map shows the open milestone, the three items in progress, what remains to be verified and the next check. Select a line for its details. This is a dated snapshot of the work list. It does not report running processes.
+
+**Design reference** opens the full network. Use the selector for the catalogue, evidence, scenarios or individual ArchiMate views. **Current work** takes you back to the snapshot.
 
 ## What to look for
 
@@ -24,6 +26,8 @@ There are 26 distinct capabilities and 38 memberships. Data gathering uses 13, M
 The owner controls authority. A source adapter proposes a claim. Only a scoped owner decision can make it effective. The memory custodian prepares current context, the coordinator dispatches authorized work, and an independent checker checks the exact revision. Work history and permissions survive changes of coordinator. The two coordinator assignments are alternatives. Only one can dispatch a given job at a time.
 
 ## Updating the model
+
+Edit `src/current.json` together with the reviewed snapshot. Keep the date, milestone and number of open lines in sync. If the count changes, adapt the route geometry and check the new layout before publication. Keep private board details out of the public copy.
 
 - `src/architecture.json` holds the design elements and relationships. Element IDs are stable references.
 - `src/network.json` holds areas, the capability catalogue, uses, principles, journeys and the dated evidence snapshot. Each capability has one evidence record. The line orders must match the declared uses.

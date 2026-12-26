@@ -79,16 +79,35 @@ function catalogue(filter){
  <p class="caption">One record per capability. A rehearsal in one area does not establish that the others can use it successfully.</p>`;
 }
 const counts=a=>allKeys.map(k=>`${count(k,a.stations)} ${k==='g'?(count(k,a.stations)===1?'gap':'gaps'):states[k][0].toLowerCase()}`).join(' · ');
+function currentWork(){
+ const {active,next,after}=net.current;
+ const paths=['M0 0H26Q31 0 36 5L59 28Q63 32 69 32H100','M0 40H100','M0 80H26Q31 80 36 75L59 52Q63 48 69 48H100'];
+ const colors=['var(--G)','var(--M)','var(--D)'];
+ return `<section class="now" aria-labelledby="milestone">
+  <div class="nowTitle"><h1 id="milestone"><span>${board.phase}</span> ${board.reason}</h1>
+   <div class="asof">${ic('eye',16)} Read only <span>·</span> ${date}</div></div>
+  <div class="railPanel">
+   <div class="railMap">
+    <div class="railHeads"><h2>In progress <span>${active.length}</span></h2><h2>Still to verify</h2></div>
+    <div class="railBody">
+     <div class="railRows">${active.map(({title,check},i)=>`<a href="${target('work'+i)}" class="railRow" style="--c:${colors[i]}">
+        <span class="railName">${title} ${ic('next',16)}</span><span class="railCheck">${check}</span>
+        <span class="rail" aria-hidden="true"><i></i><b></b></span></a>`).join('')}</div>
+     <svg class="merge" aria-hidden="true" viewBox="0 -20 100 120" preserveAspectRatio="none" fill="none">${paths.map((d,i)=>`<path d="${d}" stroke="${colors[i]}" stroke-linejoin="round" stroke-width="5" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
+     <div class="terminus"><span class="gate">${ic('lock',26)}</span><div><b>Private use</b><span>On hold</span></div></div>
+    </div>
+   </div>
+   <div class="nowNext"><div class="nextLabel">${ic('next',16)} Up next</div><div><b>${next}</b><p>${after}</p></div></div>
+  </div>
+ </section>`
+}
 function network(){
  return heading('Capability map','3 areas &nbsp; / &nbsp; '+stations.length+' distinct capabilities &nbsp; / &nbsp; '+sharedLink(),routes())+`<div class="network">${graphic()}${mobile()}
  <div class="legend">${allKeys.map(k=>`<a href="#progress/${k}">${mark(k)}<span><strong>${count(k)}</strong> ${k==='g'?'Known gaps':states[k][0]}</span></a>`).join('')}<span class="hint">Multi-dot stations serve several areas</span><a class="key" href="${target('guide')}">${ic('guide',17)} Map guide</a></div></div>
- <div class="summary panel">
- <a class="metric" href="#progress"><span class="big">${board.phase}</span><div><div class="tag dot">Current milestone</div><b>${board.reason}</b><small>Private use on hold</small></div>${ic('next',16)}</a>
- <a class="metric" href="#progress"><div class="dots">${stations.map(s=>`<span style="background:${s.state==='p'?'#415977':'var(--'+s.state+')'}"></span>`).join('')}</div><div><div class="tag">Distinct capabilities</div><b>${count('r')} of ${stations.length} rehearsed</b><small>Fictional data · ${count('l')} live</small></div>${ic('next',16)}</a>
- <a class="metric" href="#architecture/01"><div class="spot">${ic('architecture',26)}</div><div><div class="tag">ArchiMate 4</div><b>What success looks like</b><small>Trace the goals to their evidence</small></div>${ic('next',16)}</a></div>`;
+`;
 }
 function line(a){
- return `<div class="crumb"><a class="back" href="#map">${ic('back',15)} Network</a> / Line ${a.id}</div>`+heading(`<span class="lineTop">${badge(a.id)} ${a.name}</span>`,a.goal,routes(a.id))+`<div class="network"><div class="transitStrip" style="--route:${a.color}">${a.stations.map(s=>`<a href="${target(s.id)}"><span class="mark">${mark(s.state)}</span>${s.label}</a>`).join('')}</div><div class="lineDesc"><div><b>${a.stations.length} capabilities &nbsp; · &nbsp; ${a.stations.filter(multi).length} shared</b><p>${a.detail}</p></div><a class="mini" href="#architecture/0${6+areas.indexOf(a)}">ArchiMate view ${ic('next',14)}</a></div></div><div class="stationGrid group">${a.stations.map(s=>`<a href="${target(s.id)}"><div class="pair">${tag(s.id)}${status(s.state)}</div><h3>${s.title}</h3><p>${s.uses[a.id]}</p>${multi(s)?'<div class="inline also">'+memberships(s)+' Shared capability</div>':''}</a>`).join('')}</div>`;
+ return `<div class="crumb"><a class="back" href="#network">${ic('back',15)} Network</a> / Line ${a.id}</div>`+heading(`<span class="lineTop">${badge(a.id)} ${a.name}</span>`,a.goal,routes(a.id))+`<div class="network"><div class="transitStrip" style="--route:${a.color}">${a.stations.map(s=>`<a href="${target(s.id)}"><span class="mark">${mark(s.state)}</span>${s.label}</a>`).join('')}</div><div class="lineDesc"><div><b>${a.stations.length} capabilities &nbsp; · &nbsp; ${a.stations.filter(multi).length} shared</b><p>${a.detail}</p></div><a class="mini" href="#architecture/0${6+areas.indexOf(a)}">ArchiMate view ${ic('next',14)}</a></div></div><div class="stationGrid group">${a.stations.map(s=>`<a href="${target(s.id)}"><div class="pair">${tag(s.id)}${status(s.state)}</div><h3>${s.title}</h3><p>${s.uses[a.id]}</p>${multi(s)?'<div class="inline also">'+memberships(s)+' Shared capability</div>':''}</a>`).join('')}</div>`;
 }
 
 
@@ -98,22 +117,17 @@ function trips(i){
  <div class="journey padded panel"><div class="tag">Proposed scenario &nbsp; / &nbsp; 0${i+1}</div><h2>${title}</h2><p class="lead">${question}</p><ol class="steps">${steps.map(([id,text],n)=>`<li><a href="${target(id)}" style="--route:var(--${id[0]});--next:var(--${(steps[n+1]?.[0]||id)[0]})"><span class="stepDot">${mark(get(id).state)}</span><div><div class="inline desc">${tag(id)} <strong>${get(id).title}</strong> ${status(get(id).state)}</div><p>${text}</p></div>${ic('next',17)}</a></li>`).join('')}</ol><div class="callout"><div class="tag">Expected result</div><p>${outcome}</p></div></div></div>`
 }
 function progress(k){
- return heading('Progress','Evidence as of '+date+'. A rehearsal covers a limited example. Only acceptance in the intended environment counts as live.')+`<div class="progressGrid">
+ return heading('Capability evidence','Fictional rehearsals and open gaps · '+date)+`<div class="refEvidence">
  <div class="panel padded"><h2>Evidence across ${stations.length} capabilities</h2><p>Across all areas, each capability counts once. The line breakdowns overlap and use the same evidence for shared capabilities.</p>
  <div class="uniqueCounts">${allKeys.map(k=>`<a href="#progress/${k}"><b>${count(k)}</b>${status(k)}</a>`).join('')}</div>
  ${areas.map(a=>`<a class="progressLine" href="#line/${a.id}"><div class="pair"><div class="inline">${badge(a.id)}<b>${a.name}</b><small>${a.stations.length} uses · ${a.stations.filter(multi).length} shared</small></div>${ic('next')}</div><div class="bar">${allKeys.flatMap(k=>a.stations.filter(s=>s.state===k).map(s=>`<i class="${k}" style="--st:var(--${k})"></i>`)).join('')}</div><div class="lineCount">${counts(a)}</div></a>`).join('')}</div>
- <div class="panel padded"><div class="inline"><div class="tag dot">${board.phase} &nbsp; / &nbsp; Current milestone</div></div><h2 style="margin-top:9px">${board.reason}</h2><p>Private use is on hold. Access boundaries and protected recovery still need verification.</p>
- <div class="callout"><b>Work board</b><div class="bar">${Object.values(board.counts).map((n,i)=>n?`<i style="flex:${n};--st:${['#42dabc','#b09aff','#ffc269','#ff8f7e','#53677f'][i]}"></i>`:'').join('')}</div><p class="lineCount">${Object.entries(board.counts).map(([name,n])=>n+' '+name.toLowerCase()).join(' · ')}</p><small>Card counts describe work on the board. They do not measure capability acceptance.</small></div>
- <div class="workNote"><b>Current focus</b><p>Verify access boundaries before private use. The full recovery and coordinator replacement trials are still open.</p></div>
- </div></div>
- <div id="byState"><div class="head"><div><h2>Evidence by status</h2><p>Open any station for its acceptance example and the limits of the current evidence.</p></div></div>
+</div><div id="byState"><div class="head"><div><h2>Evidence by status</h2><p>Open any station for its acceptance example and the limits of the current evidence.</p></div></div>
  ${allKeys.map(state=>`<details class="evidenceList panel" id="ev-${state}" ${state===k?'open':''}><summary><div>${status(state)}<p class="caption">${states[state][1]}</p></div><span class="inline">${count(state)} ${ic('next',17)}</span></summary>${stations.filter(s=>s.state===state).map(s=>`<a class="station" href="${target(s.id)}">${tag(s.id)}<div><b>${s.title}</b> ${memberships(s)}<p>${s.proof}</p></div>${ic('next',17)}</a>`).join('')||'<p class="padded">No capabilities have live acceptance in this snapshot.</p>'}</details>`).join('')}</div>
- <div class="panel padded group"><h3>How to read this snapshot</h3><p class="caption">A known gap takes precedence over a successful example. Proposed means no suitable demonstration was identified. The proposed journeys have no end-to-end acceptance yet. The page reads a fixed snapshot and never starts work.</p></div>`
+`
 }
 
 const pages=net.model.views,concepts=new Map(net.model.elements.map(e=>[e.id,e])),relations=new Map(net.model.relationships.map(r=>[r.id,r]));
 const kindName=t=>t.replace(/([a-z])([A-Z])/g,'$1 $2');
-const shortName=v=>v.short||({'05':'Areas','06':'Gathering','07':'Memory area','08':'Development','09':'Flows','10':'Matrix'})[v.key];
 const modelURL=URL.createObjectURL(new Blob([JSON.stringify(net.model,null,2)+'\n'],{type:'application/json'}));
 function drawConcept(n){
  const {x,y,w,h,type,id}=n,e=concepts.get(id),b=x+w,z=y+h;
@@ -168,12 +182,9 @@ function printPage(v){
  ${txt(46,976,'Personal AI platform   /   Capability Transit',16,'#4c637b')}${txt(1550,976,'Target architecture',16,'#4c637b',500,'end')}</svg>`;
 }
 function arch(v){
- const extra={'02':[0,'A change in the source'],'03':[1,'Two projects overnight'],'04':[2,'A coordinator swap']}[v.key];
- return heading('ArchiMate 4','Explore the proposed design. Select an element to see its connections or a capability to see its evidence.',`<div class="inline export"><a class="footLink" href="${modelURL}" download="ArchiMate-4.json" title="Capability Transit project JSON">${ic('download',16)} Model JSON</a><button class="footLink" id="printbutton">${ic('download',16)} Print all views</button></div>`)+`<div class="archNav panel" aria-label="Architecture views">${pages.map(p=>`<a href="#architecture/${p.key}"${selected(v===p)}><span class="idx">${p.key}</span>${shortName(p)}</a>`).join('')}</div>
- <div class="drawing" tabindex="0" aria-label="Scrollable diagram">${printPage(v)}</div>
- <div class="caption belowDiagram">${extra?`<a class="mini" href="#journeys/${extra[0]}">${ic('journeys')} Follow the journey · ${extra[1]} ${ic('next',14)}</a>`:`<a class="mini" href="#map">${ic('map')} Return to the network</a>`}
- <span>View ${v.key} of ${pages.length} &nbsp; · &nbsp; Scroll sideways on smaller screens</span></div>
- <div class="panel padded group"><h2>Principles across all three areas</h2><div class="principles">${net.model.elements.filter(e=>e.type==='Principle').map(e=>`<a href="${target(e.id)}"><h3>${e.name} ↗</h3><p>${e.description}</p></a>`).join('')}</div></div>`;
+ const i=pages.indexOf(v),prev=pages[i-1],next=pages[i+1];
+ return `<div class="archBar"><div>${prev?`<a href="#architecture/${prev.key}" aria-label="Previous view">${ic('back')}</a>`:''}<span>ArchiMate 4 &nbsp; · &nbsp; ${i+1} / ${pages.length}</span>${next?`<a href="#architecture/${next.key}" aria-label="Next view">${ic('next')}</a>`:''}</div>
+ <div><a href="${modelURL}" download="ArchiMate-4.json">${ic('download',16)} Model JSON</a><button id="printbutton">Print all views</button></div></div><div class="drawing" tabindex="0" aria-label="Scrollable diagram">${printPage(v)}</div>`
 }
 function connected(id){
  const list=net.model.relationships.filter(r=>r.type!=='Aggregation'&&r.type!=='Flow'&&(r.source===id||r.target===id));
@@ -189,7 +200,10 @@ function connected(id){
 
 function inspect(id){
  let s=get(id),a=s&&!multi(s)?used(s)[0]:null,t=links.find((_,i)=>id==='T'+i),body='';
- if(s){
+ if(/^work[0-2]$/.test(id)){
+  const w=net.current.active[Number(id.at(-1))];
+  body=`<p class="entityTag">${board.phase} · In progress</p><h2 id="stationTitle">${w.title}</h2><p class="lead">${w.check}</p><p>${w.detail}</p>`;
+ }else if(s){
   const [name]=net.refs[s.ref];
   const uses=journeys.map((j,i)=>j[3].some(z=>z[0]===id)?`<a class="mini" href="#journeys/${i}">${j[0]}${ic('next',14)}</a>`:'').join('');
   const line=view.startsWith('line/')?area(view.split('/')[1]):null;
@@ -225,22 +239,31 @@ if(!modal.open)lastFocus=document.activeElement;
 function closeDetail(){history.replaceState(null,'','#'+view);modal.close();lastFocus?.focus?.({preventScroll:true})}
 modal.addEventListener('cancel',e=>{e.preventDefault();closeDetail()});
 modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeDetail()}};
+function refNav(path){
+ const items=[['network','Capability network'],['catalogue/all','Catalogue'],['journeys/0','Journeys'],['progress','Evidence'],...pages.map(v=>['architecture/'+v.key,v.key+' · '+v.name])];
+ if(path.startsWith('line/'))items.unshift([path,area(path.split('/')[1]).name]);
+ const active=items.find(r=>r[0]===path)||items.find(r=>r[0].split('/')[0]===path.split('/')[0]);
+ return `<a href="#map" class="returnNow">${ic('back',15)} Current work</a>
+ <select aria-label="Design reference" id="refSelect">${items.map(([id,label])=>`<option value="${id}"${active?.[0]===id?' selected':''}>${label}</option>`).join('')}</select>`
+}
 function render(){
  let [path,id]=location.hash.slice(1).split('~'),[tab,part]=path.split('/');
- if(!['map','catalogue','line','journeys','progress','architecture'].includes(tab)||tab==='line'&&!areas.some(a=>a.id===part))tab='map';
- if(tab==='map')path='map';else if(tab==='catalogue')path='catalogue/'+(['all','shared','all-three','specific'].includes(part)?part:'all');else if(tab==='line')path='line/'+part;else if(tab==='architecture')path=tab+'/'+(pages.some(p=>p.key===part)?part:'01');else if(tab==='journeys')path=tab+'/'+(/^[0-3]$/.test(part)?part:0);else path='progress'+(allKeys.includes(part)?'/'+part:'');
+ if(tab==='map'&&id&&!/^work[0-2]$/.test(id))tab='network';
+ if(!['network','catalogue','line','journeys','progress','architecture'].includes(tab)||tab==='line'&&!areas.some(a=>a.id===part)||tab==='architecture'&&!pages.some(p=>p.key===part))tab='map';
+ if(tab==='map'||tab==='network')path=tab;else if(tab==='catalogue')path='catalogue/'+(['all','shared','all-three','specific'].includes(part)?part:'all');else if(tab==='line')path='line/'+part;else if(tab==='architecture')path=tab+'/'+part;else if(tab==='journeys')path=tab+'/'+(/^[0-3]$/.test(part)?part:0);else path='progress'+(allKeys.includes(part)?'/'+part:'');
  if(modal.open&&(!id||view!==path))modal.close();
  if(path!==view){view=path;
-  const tabs={map:'Network',catalogue:'Catalogue',journeys:'Journeys',progress:'Progress',architecture:'ArchiMate 4'};
-  const key=tab==='line'?'map':tab;
-  $('nav').innerHTML=Object.entries(tabs).map(([k,name])=>`<a href="#${k}"${selected(k===key)}>${ic(k)}${name}</a>`).join('');
-  stage.innerHTML=tab==='map'?network():tab==='catalogue'?catalogue(path.split('/')[1]):tab==='line'?line(area(part)):tab==='journeys'?trips(+path.slice(-1)):tab==='progress'?progress(part):arch(pages.find(v=>v.key===path.slice(-2)));
+  const tabs={map:'Current work',network:'Network',line:'Area',catalogue:'Catalogue',journeys:'Journeys',progress:'Evidence',architecture:'ArchiMate 4'};
+  const home=tab==='map';
+  document.body.classList.toggle('onMap',home);
+  $('nav').innerHTML=home?`<a class="openRef" href="#network">${ic('architecture')} Design reference ${ic('next',14)}</a>`:refNav(path);
+  if($('refSelect'))$('refSelect').onchange=e=>{location.hash=e.target.value};
+  stage.innerHTML=home?currentWork():tab==='network'?network():tab==='catalogue'?catalogue(path.split('/')[1]):tab==='line'?line(area(part)):tab==='journeys'?trips(+path.slice(-1)):tab==='progress'?progress(part):arch(pages.find(v=>v.key===part));
   if($('printbutton'))$('printbutton').onclick=()=>window.print();
-  document.title=tabs[key]+' · Capability Transit';window.scrollTo(0,0);
+  document.title=tabs[tab]+' · Capability Transit';window.scrollTo(0,0);
   if(tab==='progress'&&allKeys.includes(part))$('ev-'+part).scrollIntoView({block:'start'});
  }
  if(id)inspect(Object.hasOwn(net.aliases,id)?net.aliases[id]:id);
 }
-$('eye').innerHTML=ic('eye',19);$('date').textContent=date;document.querySelector('.date').textContent=date;
 view='architecture/01';$('print').innerHTML=pages.map(printPage).join('');view='';
 window.addEventListener('hashchange',render);render();
