@@ -1,12 +1,39 @@
 # Capability Transit
 
-A read-only transit map for a personal AI platform. The three lines group data gathering, memory and development around a shared catalogue. The network has 26 distinct capabilities, including eight interchanges. Four belong to all three areas. The matrix shows all 38 memberships. Open a station to see the goal, the evidence available and what would demonstrate the capability. Four journeys illustrate intended behavior.
 
-## Updating the snapshot
+A read-only design for a personal assistant. Follow a goal through the model to see which capability supports it. Open a capability to see its evidence and what would demonstrate it. Nothing in the dashboard grants authority, schedules work or changes a project.
 
-Edit the public snapshot in `src/network.json` in a reviewed change. Keep the station IDs stable. Each capability has a single evidence record and a use for each participating area. The area order arrays control layout, and must agree with the uses. Add aliases if station IDs change. The diagram builder checks this before publishing. Update `snapshot` and the proof text when the evidence changes. Use only material intended for public display. Do not copy private source files, board URLs or account details into this repository.
+## What to look for
 
-The status key distinguishes proposed capabilities, limited rehearsals, known gaps and live acceptance. Work board totals are independent of these assessments. The dashboard reads no authenticated services.
+| View | Question |
+| --- | --- |
+| 01 · Goals | What would demonstrate trustworthy decisions, progress while away and freedom to change tools? |
+| 02 · Trust | Where does a claim become an approved decision? What happens on withdrawal? |
+| 03 · Overnight | Can one task wait safely while another reaches independent verification? |
+| 04 · Modules | Can a replacement coordinator resume without repeating an action? |
+| 05–08 · Areas | Which capabilities does each area use, and for what purpose? |
+| 09–10 · Flows and matrix | What travels between capabilities? Where is a capability shared? |
+| 11 · Resources | Which resources support these capabilities? |
+
+## Architecture
+
+The design follows the [ArchiMate 4 language](https://publications.opengroup.org/c260). Its common Role, Process, Service and Event concepts let people and interchangeable software participate in one design. Components represent possible implementations. No named technology is required. The colored lines are Groupings, each connected to its members by Aggregation. Flows show information transfers. Station order only arranges the map.
+
+There are 26 distinct capabilities and 38 memberships. Data gathering uses 13, Memory uses 11 and Development & maintenance uses 14. Eight capabilities are shared, four across all three areas. Sharing a capability never grants another project access to its data.
+
+The owner controls authority. A source adapter proposes a claim. Only a scoped owner decision can make it effective. The memory custodian prepares current context, the coordinator dispatches authorized work, and an independent checker checks the exact revision. Work history and permissions survive changes of coordinator. The two coordinator assignments are alternatives. Only one can dispatch a given job at a time.
+
+## Updating the model
+
+- `src/architecture.json` holds the design elements and relationships. Element IDs are stable references.
+- `src/network.json` holds areas, the capability catalogue, uses, principles, journeys and the dated evidence snapshot. Each capability has one evidence record. The line orders must match the declared uses.
+- `src/model.cjs` assembles the graph. `src/views.cjs` defines the projections and diagram geometry. Every drawn connection resolves to a relationship. Select any modeled element to explore its other links.
+- **Model JSON** downloads the compiled graph, evidence and views. This is the project's own JSON format. It makes no claim to be an Open Group exchange file. Edit the sources above to regenerate the dashboard.
+- `src/check.cjs` checks the relationship subset used here, membership consistency, element coverage, permissions as modeled, verifier independence and alternative coordinators. These checks cover model consistency. They cannot establish runtime enforcement or full language conformance.
+
+The proposed architecture and observed progress are separate. A rehearsal uses fictional data. A gap records a failed or unresolved check. Live status requires acceptance in the intended environment. A dashboard release cannot change that status.
+
+Use only reviewed public data. Do not copy private source files, board URLs or account details into this repository.
 
 ## Build and deployment
 

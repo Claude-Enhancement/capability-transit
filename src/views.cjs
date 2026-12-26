@@ -1,5 +1,5 @@
-// Shared by the local exchange model and the browser build.
-module.exports=function diagrams(data){
+// Each occurrence points to an element. Each drawn connection must exist in the model.
+module.exports=function diagrams(data,model){
  const {areas,capabilities:all,links}=data;
  const lookup=new Map(all.map(c=>[c.id,c]));
  const find=id=>{if(!lookup.has(id))throw Error('Missing capability '+id);return lookup.get(id)};
@@ -15,7 +15,70 @@ module.exports=function diagrams(data){
  const box=(v,id,line,name,x,y,w,h,top=false,ref=id)=>v.nodes.push({id,line,name,x,y,w,h,top,ref});
  const note=(v,text,x,y,w,h,size=18,kind='text',line='')=>v.notes.push({text,x,y,w,h,size,kind,line});
  const edge=(v,s,t,points,kind='Aggregation',end=t)=>v.edges.push({s,t,points,kind,end});
- let v=diagram('05','Capability groups','Each dashed box is an area. Hollow diamonds show membership. Matching IDs refer to one capability, even when it appears in several areas.');
+ const byId=new Map(model.elements.map(e=>[e.id,e]));
+ const relation=(s,t)=>{const r=model.relationships.find(r=>r.source===s&&r.target===t);if(!r)throw Error('Missing relationship '+s+' '+t);return r};
+ const piece=(v,id,x,y,w=320,h=102)=>{
+  const e=byId.get(id);
+  if(!e)throw Error('Unknown reference '+id);
+  v.nodes.push({ref:id,id,x,y,w,h,concept:true})
+ };
+ const xy=i=>45+396*i;
+ const place=(v,id,i,y)=>piece(v,id,xy(i),y);
+ const connect=(v,s,t,points)=>{
+  let r=relation(s,t);v.edges.push({s,t,points,kind:r.type});
+ };
+ const across=(v,ids,y,heading,detail)=>{
+  if(heading)note(v,heading,45,y-52,1500,37,19,'section');
+  if(detail)note(v,detail,45,y+109,1490,41,18);
+  ids.forEach((id,i)=>{
+   place(v,id,i,y);
+   if(i)connect(v,ids[i-1],id,[[xy(i-1)+320,y+51],[xy(i),y+51]]);
+  });
+ };
+ const legend=(v,caption)=>note(v,caption,45,880,1510,57,17,'key');
+ let v=diagram('01','What success looks like','Trace a capability through its acceptance condition to the outcome you want. The conditions below are proposed tests.');
+ v.short='Goals';
+ ['Capability','Condition','Outcome','Owner goal'].forEach((name,i)=>note(v,name,xy(i),163,320,36,19,'section'));
+ across(v,['M05','fresh','current','trust'],214,null,'Withdraw a source, restore an older backup and request a brief. The withdrawn decision stays out, with its history still available.');
+ across(v,['D04','localstop','overnight','away'],392,null,'Give two projects the same subject. A conflict in one leaves one question for you and a checked draft for the other.');
+ across(v,['D09','receipt','once','portable'],570,null,'Replace the coordinator after a worker finishes but before confirmation. Find the existing result and show that the action ran only once.');
+ note(v,'Principles across all three areas',45,733,1500,35,19,'section');
+ ['evolution','security','independence','modular'].forEach((id,i)=>piece(v,id,xy(i),779,320,85));
+ legend(v,'Solid lines associate related concepts. A dashed line with an open triangle points from an outcome to the goal it realizes.');
+ v=diagram('02','From evidence to a trusted brief','An observation can challenge a decision. Only the owner can authorize a replacement. Each use checks current authority.');
+ v.short='Trust';
+ across(v,['reader','collector','collect','claim'],219,'01    Data gathering','Record what changed, where it came from and which version was observed. Keep the claim pending.');
+ across(v,['owner','decider','approve','decision'],445,'02    Owner authority','Read the source record. Preserve the earlier decision when issuing a correction or withdrawal.');
+ across(v,['store','keeper','assemble','brief'],671,'03    Memory','Check the effective decision on each use. Block stale or out-of-scope context.');
+ for(const [p,d,y] of [['approve','claim',219],['assemble','decision',445]]){
+   connect(v,p,d,[[1097,y+226],[1097,y+173],[1476,y+173],[1476,y+102]]);
+   note(v,'reads',1290,y+145,90,25,16,'center');
+ }
+ piece(v,'context',837,841,320,86);
+ connect(v,'assemble','context',[[997,773],[997,841]]);
+ note(v,'Dotted arrows show data moving into a read or out of a write.',45,854,745,40,18);
+ note(v,'The dashed arrow points to the service the process provides.',45,896,745,35,18);
+ note(v,'The caller gets a valid brief',1233,846,320,38,18);
+ note(v,'or a reason for waiting.',1233,886,320,38,18);
+ v=diagram('03','Two projects overnight','Project A needs a decision. Project B already has permission to produce a draft. The last row tests what happens if a receipt goes missing.');
+ v.short='Overnight';
+ across(v,['dispute','pause','queue','question'],219,'A    Wait for one answer','Record which decision would unblock the work. Ask once, with the sources and the consequence of waiting.');
+ across(v,['ready','route','build','verify'],445,'B    Keep independent work moving','The author and the verifier are separate. A passed check is evidence for one revision. Release still requires authority.');
+ across(v,['lost','recover','ledger'],671,'B    Recover after a lost reply','Look up the original job. If the result is uncertain, hold this task. Retry only after confirming that the action never happened.');
+ piece(v,'result',xy(3),671);
+ connect(v,'verify','result',[[1450,547],[1450,671]]);
+ legend(v,'Solid triangles show what triggers the next step. Dotted arrows show a write or a two-way read and write. The two projects share no work records.');
+ v=diagram('04','Replace a coordinator without losing work','The platform owns its authority, decisions and receipts. One coordinator at a time may dispatch a given job. Author and verifier stay independent.');
+ v.short='Modules';
+ across(v,['first','coordinator','route','dispatch'],206,'01    Alternative implementations of the same role');
+ piece(v,'second',xy(0),332,320,90);
+ connect(v,'second','coordinator',[[365,377],[403,377],[403,281],[441,281]]);
+ note(v,'Before switching, reconcile every uncertain result against the work receipts.',470,330,1050,43,19);
+ note(v,'Preserve the same job key and permissions when handing control back.',470,371,1050,43,18);
+ across(v,['worker','builder','build','draft'],490,'02    Software Factory','The coordinator delegates an authorized work order. The worker produces an inspectable candidate revision.');
+ across(v,['checker','verifier','verify','checks'],689,'03    Independent verification','The checker binds its result to that exact revision. The author cannot sign off its own output.');
+ legend(v,'Read left to right. A participant takes a role that performs a process. The dashed arrow points to the service the process realizes.');
+ v=diagram('05','Capability groups','Each dashed box is an area. Hollow diamonds show membership. Matching IDs refer to one capability, even when it appears in several areas.');
  for(const [i,a] of areas.entries()){
    const x=41+i*514;
    box(v,a.ref,a.id,a.name,x,158,488,61,true);
@@ -58,5 +121,15 @@ module.exports=function diagrams(data){
    areas.forEach((a,k)=>note(v,s.uses[a.id]?a.id:'–',x+485+k*82,y,72,46,16,'cell',s.uses[a.id]?a.id:''));
   });
  }
+ v=diagram('11','Shared resources','One pool supports the three areas. Each pairing illustrates one use. A resource can support more capabilities as the design evolves.');
+ v.short='Resources';
+ [['infra','M09'],['tools','D05'],['pipelines','S08'],['dashboards','S03'],['finance','D01'],['law','S01']].forEach(([s,t],i)=>{
+  const x=45+792*(i%2), y=228+213*Math.floor(i/2);
+  piece(v,s,x,y);piece(v,t,x+396,y);
+  connect(v,s,t,[[x+320,y+51],[x+396,y+51]]);
+  note(v,byId.get(s).description,x,y+107,710,50,17);
+ });
+ [0,2].forEach(i=>{note(v,'Resource',xy(i),169,320,38,19,'section');note(v,'Capability',xy(i+1),169,320,38,19,'section')});
+ legend(v,'The solid line with a dot and an arrow shows assignment. Select a capability to see its evidence across areas.');
  return pages
 };

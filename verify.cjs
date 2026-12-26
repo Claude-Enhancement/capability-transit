@@ -3,6 +3,12 @@ const {execFileSync}=require('node:child_process'),{pathToFileURL}=require('node
 const n=JSON.parse(fs.readFileSync('src/network.json','utf8')),a=n.capabilities,ids=new Set(a.map(s=>s.id));
 assert.deepEqual(fs.readdirSync('dist'),['index.html']);
 const body=fs.readFileSync('dist/index.html','utf8');
+const data=JSON.parse(body.split('<script>const net=')[1].split(';\n')[0]);
+const m=data.model;
+require('./src/check.cjs')(m,n);
+assert.deepEqual(m,require('./src/model.cjs')(n,JSON.parse(fs.readFileSync('src/architecture.json','utf8'))));
+assert(!body.includes('Capability-Map.xml')&&!body.includes('ARCHIMATE 3.2'));
+assert(!/"project\d+"|[A-Za-z]:\\\\|[^\s]+@[\w-]+\.\w+/.test(JSON.stringify(m)));
 assert.equal(n.publicView,true);assert.equal(ids.size,26);assert.equal(a.length,26);
 assert.deepEqual(n.areas.map(x=>x.id),['G','M','D']);
 assert.equal(n.links.length,4);assert.equal(n.journeys.length,4);
@@ -19,12 +25,12 @@ assert(!JSON.stringify(n).match(/https?:|@|[<>]|file:|[a-z]:[\\/]|[0-9a-f]{32,}/
 assert(!body.match(/trello\.com|notion\.com|github\.com\/.+?\/platform|C:[/\\]|\.codex|\.local\/|[a-f0-9]{40}|private key|gh[pousr]_|github_pat_|javascript:|<form|fetch\(|localStorage|sessionStorage/i),'Unexpected private reference or active integration');
 assert(body.includes("connect-src 'none'")&&body.includes('id="stage"'));
 const chrome=process.env.CHROME_BIN||'google-chrome';
-for(const [hash,pattern] of [['map',/class="mapview"/],['catalogue/shared',/class="matrix panel"/],['map~M06',/id="stationTitle">Trace sources and revisions/],['map~M09',/id="stationTitle">Recover portable memory/],['line/D',/class="stationGrid/],['journeys/1',/class="steps"/],['progress',/class="progressGrid"/],['architecture/09',/class="drawing"/],['architecture/10',/aria-label="ArchiMate view 10"/]]){
+for(const [hash,pattern] of [['map',/class="mapview"/],['catalogue/shared',/class="matrix panel"/],['map~M06',/id="stationTitle">Trace sources and revisions/],['map~M09',/id="stationTitle">Recover portable memory/],['line/D',/class="stationGrid/],['journeys/1',/class="steps"/],['progress',/class="progressGrid"/],['architecture',/What success looks like/],['architecture/02',/data-element="decider"/],['architecture/03',/data-element="recover"/],['architecture/04~coordinator',/id="stationTitle">Work coordinator/],['architecture/11',/data-element="infra"/],['architecture/09',/class="drawing"/],['architecture/10',/aria-label="ArchiMate view 10"/]]){
  const url=pathToFileURL(path.resolve('dist/index.html')).href+'#'+hash;
  const dom=execFileSync(chrome,['--headless','--disable-gpu','--disable-dev-shm-usage','--no-sandbox','--no-first-run','--disable-background-networking','--virtual-time-budget=1200','--dump-dom',url],{encoding:'utf8',timeout:30000,maxBuffer:5000000,stdio:['ignore','pipe','pipe']});
  const content=dom.split('<script>')[0];assert(pattern.test(content),'View failed: '+hash);
  if(hash==='catalogue/shared')assert.equal((content.match(/data-station="S/g)||[]).length,8);
  if(hash==='map')assert.equal((content.match(/class="sname"/g)||[]).length,26);
- if(hash==='architecture/09')assert.equal((content.match(/class="blueprint"/g)||[]).length,7);
+ if(hash==='architecture/09')assert.equal((content.match(/class="blueprint"/g)||[]).length,m.views.length+1);
 }
-console.log('Public data, routes, station dialog and six architecture diagrams passed.');
+console.log('Public model, architecture links, routes and eleven diagrams passed.');

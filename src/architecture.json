@@ -1,0 +1,694 @@
+{
+  "elements": [
+    {
+      "id": "trust",
+      "type": "Goal",
+      "name": "Keep decisions trustworthy",
+      "description": "Recover what you approved, why it applied and whether it still holds."
+    },
+    {
+      "id": "away",
+      "type": "Goal",
+      "name": "Keep projects moving",
+      "description": "While you are away, continue authorized work and ask only questions that change the next action."
+    },
+    {
+      "id": "portable",
+      "type": "Goal",
+      "name": "Stay free to change tools",
+      "description": "Replace the worker, coordinator or storage engine without losing decisions, permissions or work history."
+    },
+    {
+      "id": "current",
+      "type": "Outcome",
+      "name": "Briefs use current decisions",
+      "description": "A corrected source invalidates dependent briefs. Earlier approvals remain available as history only."
+    },
+    {
+      "id": "overnight",
+      "type": "Outcome",
+      "name": "One question, one checked draft",
+      "description": "An unresolved conflict stops work in one project. Another project produces a verified draft without an interruption."
+    },
+    {
+      "id": "once",
+      "type": "Outcome",
+      "name": "No duplicate work after a swap",
+      "description": "A lost acknowledgement never causes a duplicate action. An incoming coordinator reconciles existing work and can hand back control."
+    },
+    {
+      "id": "fresh",
+      "type": "Requirement",
+      "name": "Recheck before each use",
+      "description": "Check source revision, withdrawal, approval and permission before using a decision. A restored copy must pass the same checks."
+    },
+    {
+      "id": "localstop",
+      "type": "Requirement",
+      "name": "Pause dependent work only",
+      "description": "Record the smallest blocking question. Continue independent work within its own scope. Recheck the affected brief when the owner responds."
+    },
+    {
+      "id": "receipt",
+      "type": "Requirement",
+      "name": "Reconcile before retrying",
+      "description": "Keep the job key and effect receipt outside the coordinator. Look up uncertain results before retrying. Hold a job if its effect cannot be established."
+    },
+    {
+      "id": "owner",
+      "type": "BusinessActor",
+      "name": "Platform owner",
+      "description": "The person who decides which claims to trust and what work is permitted. Routine work can continue under a standing decision."
+    },
+    {
+      "id": "reader",
+      "type": "ApplicationComponent",
+      "name": "Source adapter",
+      "description": "Can read a permitted source and propose a claim. It cannot change an owner decision."
+    },
+    {
+      "id": "store",
+      "type": "ApplicationComponent",
+      "name": "Decision store",
+      "description": "Maintains approval history, provenance, scope and withdrawals outside the worker. Publishes scoped context."
+    },
+    {
+      "id": "first",
+      "type": "ApplicationComponent",
+      "name": "Coordinator A",
+      "description": "An interchangeable implementation of the scheduling role. It owns no project memory or permissions."
+    },
+    {
+      "id": "second",
+      "type": "ApplicationComponent",
+      "name": "Coordinator B",
+      "description": "A candidate alternative. Compare the same work order, scope and receipts before switching. Only one coordinator may dispatch a given job."
+    },
+    {
+      "id": "worker",
+      "type": "ApplicationComponent",
+      "name": "Build worker",
+      "description": "Creates a candidate revision in the authorized workspace. Cannot approve a decision or certify its own work."
+    },
+    {
+      "id": "checker",
+      "type": "ApplicationComponent",
+      "name": "Independent checker",
+      "description": "Runs acceptance checks against an identified revision. It cannot widen authority or promote an unapproved change."
+    },
+    {
+      "id": "collector",
+      "type": "Role",
+      "name": "Evidence collector",
+      "description": "Records permitted observations with source and time."
+    },
+    {
+      "id": "decider",
+      "type": "Role",
+      "name": "Decision owner",
+      "description": "Holds the authority to approve, narrow or withdraw a decision. No worker may assume this role."
+    },
+    {
+      "id": "keeper",
+      "type": "Role",
+      "name": "Memory custodian",
+      "description": "Returns only valid decisions for this project and purpose. Exposes conflicts without resolving them silently."
+    },
+    {
+      "id": "coordinator",
+      "type": "Role",
+      "name": "Work coordinator",
+      "description": "Chooses ready work within Development & maintenance. Holds dependent tasks on conflict, expiry or uncertain side effects."
+    },
+    {
+      "id": "builder",
+      "type": "Role",
+      "name": "Change author",
+      "description": "Produces a candidate for review. It has no access to the acceptance verdict."
+    },
+    {
+      "id": "verifier",
+      "type": "Role",
+      "name": "Independent verifier",
+      "description": "Evaluates the candidate against the original acceptance criteria, separately from the author."
+    },
+    {
+      "id": "collect",
+      "type": "Process",
+      "name": "Record a claim",
+      "description": "Capture the permitted source, its version and a specific claim. A new claim can challenge a decision but cannot replace it."
+    },
+    {
+      "id": "approve",
+      "type": "Process",
+      "name": "Decide what to trust",
+      "description": "Review the claim and conflicting evidence. Record the decision, scope, authority and revision. If unresolved, keep the claim pending."
+    },
+    {
+      "id": "assemble",
+      "type": "Process",
+      "name": "Prepare a current brief",
+      "description": "Read only effective approvals. Bind each brief to its sources, authorized purpose and revision. Check again before acting."
+    },
+    {
+      "id": "pause",
+      "type": "Process",
+      "name": "Hold affected work",
+      "description": "Suspend only tasks that depend on the disputed claim. Keep the question and its sources for the owner."
+    },
+    {
+      "id": "queue",
+      "type": "Process",
+      "name": "Prepare one question",
+      "description": "Combine repeated requests about the same issue into one question with the consequence of waiting."
+    },
+    {
+      "id": "route",
+      "type": "Process",
+      "name": "Dispatch authorized work",
+      "description": "Match the brief to its job key and current authority. Confirm that no effect already exists before issuing a permit for this attempt."
+    },
+    {
+      "id": "build",
+      "type": "Process",
+      "name": "Produce a draft",
+      "description": "Work from the approved brief in an isolated workspace. Save the draft under its work order and revision."
+    },
+    {
+      "id": "verify",
+      "type": "Process",
+      "name": "Check the exact revision",
+      "description": "An independent check binds evidence to the exact inputs, acceptance criteria and output. A later revision needs a new check."
+    },
+    {
+      "id": "recover",
+      "type": "Process",
+      "name": "Reconcile the job",
+      "description": "Look up the last attempt using the same stable job key. Record an existing result or retry only after confirming the prior effect did not happen."
+    },
+    {
+      "id": "dispute",
+      "type": "Event",
+      "name": "A · Sources disagree",
+      "description": "A proposed change conflicts with the instruction that project A depends on."
+    },
+    {
+      "id": "ready",
+      "type": "Event",
+      "name": "B · Brief is ready",
+      "description": "Project B has current approval for an independent draft and its checks."
+    },
+    {
+      "id": "lost",
+      "type": "Event",
+      "name": "B · Receipt is missing",
+      "description": "A worker may have finished. The new coordinator has the work key and no acknowledgement."
+    },
+    {
+      "id": "claim",
+      "type": "DataObject",
+      "name": "Source record",
+      "description": "A source identifier, collection time, revision and claim. This is evidence awaiting review."
+    },
+    {
+      "id": "decision",
+      "type": "DataObject",
+      "name": "Decision history",
+      "description": "An append-only history of approvals, corrections and withdrawals. Each entry identifies the owner, project, purpose and supporting evidence."
+    },
+    {
+      "id": "brief",
+      "type": "DataObject",
+      "name": "Scoped work brief",
+      "description": "A time-bound work order contains only what this task needs, with its decision revision and acceptance examples."
+    },
+    {
+      "id": "question",
+      "type": "DataObject",
+      "name": "Owner digest",
+      "description": "A single question linked to the blocked step, conflicting sources and the consequence of waiting."
+    },
+    {
+      "id": "result",
+      "type": "DataObject",
+      "name": "Check record",
+      "description": "Revision, inputs, outcome and scope of the independent check. A pass never grants permission to release."
+    },
+    {
+      "id": "ledger",
+      "type": "DataObject",
+      "name": "Work receipts",
+      "description": "Durable job keys, attempts, effects and final status survive a tool swap. A missing receipt is an unknown outcome."
+    },
+    {
+      "id": "context",
+      "type": "Service",
+      "name": "Trusted context",
+      "description": "Returns a permitted, current brief or an explicit reason for withholding it. The caller cannot silently fall back to stale memory."
+    },
+    {
+      "id": "dispatch",
+      "type": "Service",
+      "name": "Work dispatch",
+      "description": "Accepts a scoped job and its stable key. Returns a receipt or a reason work must wait."
+    },
+    {
+      "id": "draft",
+      "type": "Service",
+      "name": "Draft production",
+      "description": "Produces a candidate revision with an inspectable work record."
+    },
+    {
+      "id": "checks",
+      "type": "Service",
+      "name": "Revision verification",
+      "description": "Returns independently reproducible evidence for that revision only."
+    },
+    {
+      "id": "infra",
+      "type": "Resource",
+      "name": "Infrastructure",
+      "description": "Isolated execution and recovery capacity."
+    },
+    {
+      "id": "tools",
+      "type": "Resource",
+      "name": "Software tools",
+      "description": "Interchangeable tools for delivery, testing and analysis."
+    },
+    {
+      "id": "pipelines",
+      "type": "Resource",
+      "name": "Pipelines",
+      "description": "Repeatable build and verification paths."
+    },
+    {
+      "id": "dashboards",
+      "type": "Resource",
+      "name": "Dashboards",
+      "description": "Read-only views of progress, provenance and evidence."
+    },
+    {
+      "id": "finance",
+      "type": "Resource",
+      "name": "Finance",
+      "description": "Budget and cost information used to set limits for work."
+    },
+    {
+      "id": "law",
+      "type": "Resource",
+      "name": "Law",
+      "description": "Legal expertise and terms used to assess permitted use."
+    }
+  ],
+  "relationships": [
+    {
+      "source": "current",
+      "type": "Realization",
+      "target": "trust"
+    },
+    {
+      "source": "overnight",
+      "type": "Realization",
+      "target": "away"
+    },
+    {
+      "source": "once",
+      "type": "Realization",
+      "target": "portable"
+    },
+    {
+      "source": "assemble",
+      "type": "Realization",
+      "target": "context"
+    },
+    {
+      "source": "route",
+      "type": "Realization",
+      "target": "dispatch"
+    },
+    {
+      "source": "build",
+      "type": "Realization",
+      "target": "draft"
+    },
+    {
+      "source": "verify",
+      "type": "Realization",
+      "target": "checks"
+    },
+    {
+      "source": "reader",
+      "type": "Assignment",
+      "target": "collector"
+    },
+    {
+      "source": "owner",
+      "type": "Assignment",
+      "target": "decider"
+    },
+    {
+      "source": "store",
+      "type": "Assignment",
+      "target": "keeper"
+    },
+    {
+      "source": "first",
+      "type": "Assignment",
+      "target": "coordinator",
+      "name": "Option A"
+    },
+    {
+      "source": "second",
+      "type": "Assignment",
+      "target": "coordinator",
+      "name": "Option B"
+    },
+    {
+      "source": "worker",
+      "type": "Assignment",
+      "target": "builder"
+    },
+    {
+      "source": "checker",
+      "type": "Assignment",
+      "target": "verifier"
+    },
+    {
+      "source": "collector",
+      "type": "Assignment",
+      "target": "collect"
+    },
+    {
+      "source": "decider",
+      "type": "Assignment",
+      "target": "approve"
+    },
+    {
+      "source": "keeper",
+      "type": "Assignment",
+      "target": "assemble"
+    },
+    {
+      "source": "coordinator",
+      "type": "Assignment",
+      "target": "route"
+    },
+    {
+      "source": "coordinator",
+      "type": "Assignment",
+      "target": "pause"
+    },
+    {
+      "source": "coordinator",
+      "type": "Assignment",
+      "target": "queue"
+    },
+    {
+      "source": "coordinator",
+      "type": "Assignment",
+      "target": "recover"
+    },
+    {
+      "source": "builder",
+      "type": "Assignment",
+      "target": "build"
+    },
+    {
+      "source": "verifier",
+      "type": "Assignment",
+      "target": "verify"
+    },
+    {
+      "source": "infra",
+      "type": "Assignment",
+      "target": "M09"
+    },
+    {
+      "source": "tools",
+      "type": "Assignment",
+      "target": "D05"
+    },
+    {
+      "source": "pipelines",
+      "type": "Assignment",
+      "target": "S08"
+    },
+    {
+      "source": "dashboards",
+      "type": "Assignment",
+      "target": "S03"
+    },
+    {
+      "source": "finance",
+      "type": "Assignment",
+      "target": "D01"
+    },
+    {
+      "source": "law",
+      "type": "Assignment",
+      "target": "S01"
+    },
+    {
+      "source": "dispute",
+      "type": "Triggering",
+      "target": "pause"
+    },
+    {
+      "source": "pause",
+      "type": "Triggering",
+      "target": "queue"
+    },
+    {
+      "source": "ready",
+      "type": "Triggering",
+      "target": "route"
+    },
+    {
+      "source": "route",
+      "type": "Triggering",
+      "target": "build"
+    },
+    {
+      "source": "build",
+      "type": "Triggering",
+      "target": "verify"
+    },
+    {
+      "source": "lost",
+      "type": "Triggering",
+      "target": "recover"
+    },
+    {
+      "source": "collect",
+      "type": "Access",
+      "target": "claim",
+      "access": "Write"
+    },
+    {
+      "source": "approve",
+      "type": "Access",
+      "target": "claim",
+      "access": "Read"
+    },
+    {
+      "source": "approve",
+      "type": "Access",
+      "target": "decision",
+      "access": "Write"
+    },
+    {
+      "source": "assemble",
+      "type": "Access",
+      "target": "decision",
+      "access": "Read"
+    },
+    {
+      "source": "assemble",
+      "type": "Access",
+      "target": "brief",
+      "access": "Write"
+    },
+    {
+      "source": "queue",
+      "type": "Access",
+      "target": "question",
+      "access": "Write"
+    },
+    {
+      "source": "route",
+      "type": "Access",
+      "target": "brief",
+      "access": "Read"
+    },
+    {
+      "source": "route",
+      "type": "Access",
+      "target": "ledger",
+      "access": "ReadWrite"
+    },
+    {
+      "source": "recover",
+      "type": "Access",
+      "target": "ledger",
+      "access": "ReadWrite"
+    },
+    {
+      "source": "verify",
+      "type": "Access",
+      "target": "result",
+      "access": "Write"
+    },
+    {
+      "source": "context",
+      "type": "Serving",
+      "target": "route"
+    },
+    {
+      "source": "dispatch",
+      "type": "Serving",
+      "target": "build"
+    },
+    {
+      "source": "M05",
+      "type": "Association",
+      "target": "fresh",
+      "name": "depends on"
+    },
+    {
+      "source": "fresh",
+      "type": "Association",
+      "target": "current",
+      "name": "condition"
+    },
+    {
+      "source": "D04",
+      "type": "Association",
+      "target": "localstop",
+      "name": "depends on"
+    },
+    {
+      "source": "localstop",
+      "type": "Association",
+      "target": "overnight",
+      "name": "condition"
+    },
+    {
+      "source": "D09",
+      "type": "Association",
+      "target": "receipt",
+      "name": "depends on"
+    },
+    {
+      "source": "receipt",
+      "type": "Association",
+      "target": "once",
+      "name": "condition"
+    },
+    {
+      "source": "security",
+      "type": "Association",
+      "target": "fresh"
+    },
+    {
+      "source": "security",
+      "type": "Association",
+      "target": "localstop"
+    },
+    {
+      "source": "evolution",
+      "type": "Association",
+      "target": "once"
+    },
+    {
+      "source": "independence",
+      "type": "Association",
+      "target": "overnight"
+    },
+    {
+      "source": "modular",
+      "type": "Association",
+      "target": "portable"
+    },
+    {
+      "source": "collect",
+      "type": "Association",
+      "target": "G03"
+    },
+    {
+      "source": "approve",
+      "type": "Association",
+      "target": "M05"
+    },
+    {
+      "source": "assemble",
+      "type": "Association",
+      "target": "S07"
+    },
+    {
+      "source": "route",
+      "type": "Association",
+      "target": "D04"
+    },
+    {
+      "source": "pause",
+      "type": "Association",
+      "target": "S06"
+    },
+    {
+      "source": "queue",
+      "type": "Association",
+      "target": "D02"
+    },
+    {
+      "source": "build",
+      "type": "Association",
+      "target": "D05"
+    },
+    {
+      "source": "verify",
+      "type": "Association",
+      "target": "S08"
+    },
+    {
+      "source": "recover",
+      "type": "Association",
+      "target": "D09"
+    },
+    {
+      "source": "context",
+      "type": "Association",
+      "target": "S07"
+    },
+    {
+      "source": "checks",
+      "type": "Association",
+      "target": "S08"
+    },
+    {
+      "source": "dispatch",
+      "type": "Association",
+      "target": "D04"
+    },
+    {
+      "source": "draft",
+      "type": "Association",
+      "target": "D05"
+    },
+    {
+      "source": "fresh",
+      "type": "Association",
+      "target": "S01"
+    },
+    {
+      "source": "ledger",
+      "type": "Association",
+      "target": "S03"
+    },
+    {
+      "source": "receipt",
+      "type": "Association",
+      "target": "D03"
+    }
+  ]
+}
