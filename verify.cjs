@@ -23,17 +23,23 @@ assert.equal(n.board.focus.length+n.revisions.length,0);
 assert(!JSON.stringify(n).match(/https?:|@|[<>]|file:|[a-z]:[\\/]|[0-9a-f]{32,}/i),'Unexpected URL, markup or identifier in public data');
 assert(!body.match(/trello\.com|notion\.com|github\.com\/.+?\/platform|C:[/\\]|\.codex|\.local\/|[a-f0-9]{40}|private key|gh[pousr]_|github_pat_|javascript:|<form|fetch\(|localStorage|sessionStorage/i),'Unexpected private reference or active integration');
 assert(body.includes("connect-src 'none'")&&body.includes('id="canvas"'));
-const expected=['Memory','Development & maintenance','Data gathering','Continuous evolution','Security','Test and verification','Modularity & composability','Infrastructure','Software tools','Dashboards','Pipelines','Finance','Law','Platform','Field notes','Study planner','Book club','Garden log','Puzzle game'];
+const portfolio=JSON.parse(fs.readFileSync('src/portfolio.json','utf8'));
+assert.deepEqual(Object.keys(portfolio),['projects','games']);
+assert.equal(portfolio.projects.length,14);
+assert.equal(portfolio.games.length,7);
+assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(portfolio)).digest('hex'),'00a600b407d4a2b6f741ecfcc96c2ac2914af517709142b6b31e84b089f73027');
+const expected=['Memory','Development & maintenance','Data gathering','Continuous evolution','Security','Test and verification','Modularity & composability','Infrastructure','Software tools','Dashboards','Pipelines','Finance','Law',...portfolio.projects,...portfolio.games];
 const views=body.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" class="(?:wide|mid|phone)"[\s\S]*?<\/svg>/g);
 assert.equal(views.length,6);
 for(const v of views){
  const items=[...v.matchAll(/<g data-id="([\w-]+)"[^>]*><title>.+? · (.*?)<\/title>/g)];
- assert.deepEqual(items.map(i=>i[2].replaceAll('&amp;','&')),expected);
- assert.equal(new Set(items.map(i=>i[1])).size,19);
+ assert.deepEqual(items.map(i=>i[2].replaceAll('&amp;','&')).sort(),expected.slice().sort());
+ assert.equal(new Set(items.map(i=>i[1])).size,34);
  assert.deepEqual([...v.matchAll(/data-row="(.*?)"/g)].map(t=>t[1]),['Areas','Principles','Resources','Projects']);
- assert.equal(items.filter(i=>i[1].startsWith('example')).length,6);
+ assert.equal(items.filter(i=>/^project\d+$/.test(i[1])).length,14);
+ assert.equal(items.filter(i=>/^game\d+$/.test(i[1])).length,7);
 }
-assert(!/undefined|\bNaN\b|data-id="project\d+"|<iframe|<script\s+src=/i.test(body));
+assert(!/undefined|\bNaN\b|<iframe|<script\s+src=/i.test(body));
 const chrome=process.env.CHROME_BIN||'google-chrome';
 for(const hash of ['','architecture/09','notation','progress']){
  const url=pathToFileURL(path.resolve('dist/index.html')).href+'#'+hash;

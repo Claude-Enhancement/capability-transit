@@ -3,9 +3,9 @@
 const kinds=['Grouping','Principle','Resource','WorkPackage'];
 const terms=['Grouping','Principle','Resource','Work package'];
 const labels=['Areas','Principles','Resources','Projects'];
-const inks=['#172f46','#08794e','#b43c34','#aa5007'];
-const strokes=['#233f56','#18905f','#c95149','#df7b16'];
-const paper=['#f5f8fc','#effaf3','#fff6f4','#fff7e9'];
+const ink='#edf5ff',bg='#0b1626',muted='#a9bfd5';
+const palette=['#66c5ff','#37deaf','#b29bff','#ffb54d','#ffd587'];
+const inks=[ink,ink,ink,ink];
 const xml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const head='Memory + Software Factory';
 const glyphs={
@@ -27,7 +27,9 @@ function icon(id,x,y,size,c){
 }
 const txt=(x,y,s,size=18,c=inks[0],w=550,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${size}" font-weight="${w}" fill="${c}">${xml(s)}</text>`;
 const lines=(s,x,y,sz,c,w=550)=>s.split('\n').map((l,i,t)=>txt(x,y+sz*(.34+1.23*(i-(t.length-1)/2)),l,sz,c,w)).join('');
-function overview(net,design,projects){
+function overview(net,design,portfolio){
+ if(portfolio.projects.length!==14||portfolio.games.length!==7||portfolio.projects[5]!=='Games'||[...portfolio.projects,...portfolio.games].some(s=>!s||typeof s!=='string'||s.length>40||/[<>@:\\]/.test(s)))throw Error('Check portfolio labels');
+ const projects=portfolio.projects.map((name,i)=>['project'+i,name]);
  const from=id=>{let e=design.elements.find(e=>e.id===id);if(!e)throw Error(id);return e};
  const groups=['M','D','G'].map(id=>net.areas.find(a=>a.id===id));
  const items=[
@@ -38,82 +40,159 @@ function overview(net,design,projects){
  ];
  const rows=items.map((list,i)=>({name:labels[i],type:kinds[i],members:list.map(e=>e[0])}));
  const elements=items.flatMap((list,i)=>list.map(([id,name])=>({id,name,type:kinds[i]})));
+ const games=portfolio.games.map((name,i)=>({id:'game'+i,name,type:'WorkPackage'}));
+ elements.push(...games);
+ const relationships=games.map(g=>({type:'Aggregation',source:'project5',target:g.id}));
  const measures=group=>{const set=net.capabilities.filter(c=>!group||Object.hasOwn(c.uses,group.id));return {name:group?group.name:'All areas',counts:['r','g','p','l'].map(k=>set.filter(c=>c.state===k).length),total:set.length}};
  const progress={date:net.snapshot,shared:net.capabilities.filter(c=>Object.keys(c.uses).length>1).length,groups:[...groups.map(measures),measures()]};
- if(new Set(elements.map(e=>e.id)).size!==19||progress.groups.some(g=>g.counts.reduce((a,b)=>a+b)!==g.total))throw Error('Check outline');
- return {language:'ArchiMate',version:'4',name:head,view:'Inventory',rows,elements,progress}
-}
-function diagram(m,mode,layout='wide',exporting=false){
- const formal=mode==='notation',phone=layout==='phone',mid=layout==='mid';
- const W=phone?360:mid?910:1320,L=phone?0:mid?158:212,R=phone?0:mid?0:4;
- const heights=phone?[222,255,194,258]:mid?[157,180,158,148]:[174,192,161,161];
- const H=heights.reduce((s,n)=>s+n),y0=exporting?86:0;
- const name=formal?'ArchiMate 4':'Architecture';
- let body='';
- let top=y0;
- m.rows.forEach((r,i)=>{
-  const c=inks[i],stroke=strokes[i],fill=paper[i],h=heights[i],cy=top+h/2;
-  const cols=phone?[1,2,3,2][i]:r.members.length;
-  const cw=(W-L-R)/cols;
-  const railY=phone?top+24:cy-(formal?10:0);
-  body+=`<g data-row="${r.name}">`;
-  if(i)body+=`<path stroke="#d7dfe3" stroke-width="1" d="M0 ${top}H${W}"/>`;
-  body+=`<path stroke="${stroke}" stroke-linecap="round" stroke-width="4" d="M3 ${railY}H${phone?15:mid?19:26}"/><circle cx="${phone?21:mid?24:32}" cy="${railY}" r="6.5" stroke="${stroke}" stroke-width="3.5" fill="#fff"/>`;
-  body+=txt(phone?38:mid?41:53,railY+(phone?6:mid?7:8),r.name,phone?18:mid?21:25,inks[0],660,'start');
-  if(formal)body+=txt(phone?W-6:mid?41:53,railY+(phone?5:34),terms[i],phone?13:mid?14:16,'#516579',480,phone?'end':'start');
-  r.members.forEach((id,j)=>{
-   const e=m.elements.find(q=>q.id===id),s=e.name;
-   const x=L+(j%cols+.5)*cw;
-   const rowH=(h-47)/Math.ceil(r.members.length/cols);
-   const y=phone?top+40+rowH*(Math.floor(j/cols)+.5):cy;
-   let t=s;
-   if(id==='dev'&&!phone)t='Development &\nmaintenance';
-   if(id==='evolution')t='Continuous\nevolution';
-   if(id==='independence')t='Test and\nverification';
-   if(id==='modular')t='Modularity &\ncomposability';
-   if(phone&&id==='tools'&&formal)t='Software\ntools';
-   if(i===3&&((mid&&s.length>12)||s.length>15))t=s.replace(' ','\n');
-   body+=`<g data-id="${id}" transform="translate(${x} ${y})"><title>${terms[i]} · ${xml(s)}</title>`;
-   if(formal){
-    const w=cw-(phone?12:mid?13:20),h=phone?[49,80,59,61][i]:mid?88:98;
-    const a=w/2,b=h/2,k=10;
-    const d=[
-    `M-${a} -${b}h${.35*w}l8 9H${a}V${b}H-${a}ZM-${a} ${9-b}H${a}`,
-    `M${k-a} -${b}H${a-k}l${k} ${k}V${b-k}l-${k} ${k}H${k-a}l-${k} -${k}V${k-b}Z`,
-    `M-${a} -${b}H${a}V${b}H-${a}Z`
-    ][i];
-    const attr=`fill="${fill}" stroke="${stroke}" stroke-width="1.65" stroke-linejoin="round"`;
-    body+=d?`<path d="${d}" ${attr}/>`:`<rect x="-${a}" y="-${b}" width="${w}" height="${h}" rx="14" ${attr}/>`;
-    if(i>0)body+=icon(e.type,a-(phone?21:mid?25:30),-b+(phone?5:8),phone?14:mid?17:20,c);
-    body+=lines(t,0,i===0?5:phone?6:5,phone?[15,14,12.5,13.2][i]:mid?[18,16,13,14][i]:[21,18,16,17][i],c);
-   }else if(i===0){
-    const w=cw-(phone?16:mid?18:32),h=phone?48:mid?92:100;
-    body+=`<rect x="-${w/2}" y="-${h/2}" width="${w}" height="${h}" rx="${phone?12:19}" stroke="${stroke}" fill="${fill}" stroke-width="2"/>`;
-    const size=phone?24:mid?30:37;
-    body+=icon(id,-w/2+(phone?16:mid?17:25),-size/2,size,c);
-    body+=lines(t,phone?15:mid?20:27,0,phone?16:mid?18.5:22.5,c,600);
-   }else if(i===1){
-    const w=cw-(phone?9:mid?9:14),h=phone?96:mid?127:144,a=w/2,b=h/2;
-    body+=`<path d="M-${a-7} -5L-9 ${4-b}Q0 -${b+4} 9 ${4-b}L${a-7} -5Q${a+3} 0 ${a-7} 5L9 ${b-4}Q0 ${b+4} -9 ${b-4}L-${a-7} 5Q-${a+3} 0 -${a-7} -5Z" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
-    body+=lines(t,0,0,phone?13.5:mid?15.6:19.2,c,570);
-   }else if(i===2){
-    let size=phone?24:mid?30:36;
-    body+=icon(id,-size/2,phone?-25:mid?-32:-37,size,c)+lines(t,0,phone?15:mid?21:27,phone?13:mid?14.5:18,c,570)
-   }else{
-    const w=cw-(phone?12:mid?11:16),h=phone?55:mid?78:94;
-    body+=`<ellipse rx="${w/2}" ry="${h/2}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
-    
-    body+=lines(t,0,0,phone?14:mid?15:18,c,570)
-   }
-   body+='</g>'
-  });
-  body+='</g>';top+=h;
- });
- const margin=exporting?38:0;
- return `<svg xmlns="http://www.w3.org/2000/svg" class="${layout}" viewBox="${-margin} 0 ${W+2*margin} ${H+y0+margin}" role="img" aria-label="${name} of ${head}. ${m.rows.map(r=>r.name+' — '+r.members.map(id=>xml(m.elements.find(e=>e.id===id).name)).join(', ')).join('. ')}" font-family="Segoe UI, Arial, sans-serif">
- <title>${head} · ${name}</title>${exporting?`<rect x="-${margin}" width="100%" height="100%" fill="white"/>${txt(0,55,head,31,inks[0],660,'start')}${txt(W,55,name,19,'#516579',520,'end')}<path stroke="#d7dfe3" d="M0 86H${W}"/>`:''}${body}</svg>`;
+ if(new Set(elements.map(e=>e.id)).size!==34||progress.groups.some(g=>g.counts.reduce((a,b)=>a+b)!==g.total))throw Error('Check outline');
+ return {language:'ArchiMate',version:'4',name:head,view:'Inventory',rows,elements,relationships,progress}
 }
 
+function diagram(m,mode,layout='wide',exporting=false){
+ const formal=mode==='notation',phone=layout==='phone',mid=layout==='mid';
+ const W=phone?380:mid?960:1360,H=phone?(formal?1740:1725):mid?850:720;
+ const label=formal?'ArchiMate 4':'Transit map',key=mode+layout;
+ const by=id=>m.elements.find(e=>e.id===id);
+ const project=n=>'project'+n;
+ // Games is the single interchange to the seven titles from the sketch.
+ const tracks=[...m.rows.slice(0,3).map(r=>r.members),[0,1,2,3,4,6,7].map(project),[5,8,9,10,11,12,13].map(project),m.relationships.map(r=>r.target)];
+ const textBreaks={
+ dev:'Development &\nmaintenance',evolution:'Continuous\nevolution',independence:'Test and\nverification',modular:'Modularity &\ncomposability',
+ project0:'Claude\nEnhancement',project3:'Panda\nAcademy',project4:'Jarvis\nAgent',project6:'Project\nLife',project8:'Client\nautomations',project9:'Publishing &\nsocial automation',project10:'MMORPG\nmarket analysis',project11:'MMORPG\nstreaming\n& guides',project12:'Comic\nWriting',project13:'Music\nproduction',
+ game2:'Konik Karol /\nCharles the\nHorsey',game3:'The Jade Horse /\nThe Nameless\nLake',game6:'School memory\ngames'
+ };
+ const wrap=(id,narrow=false)=>{
+  const s=by(id).name;
+  if(!narrow&&s.length<=16)return s;
+  if(!narrow&&id==='game2')return 'Konik Karol /\nCharles the Horsey';
+  if(!narrow&&id==='game3')return 'The Jade Horse /\nThe Nameless Lake';
+  if(!narrow&&id==='project11')return 'MMORPG\nstreaming & guides';
+  if(narrow&&id==='project9')return 'Publishing &\nsocial\nautomation';
+  if(narrow&&id==='game3')return 'The Jade Horse /\nThe Nameless\nLake';
+  if(narrow&&id==='game6')return 'School\nmemory games';
+  return textBreaks[id]||s
+ };
+ const names=['Areas','Principles','Resources','Projects'];
+ const open=id=>`<g data-id="${id}"><title>${terms[kinds.indexOf(by(id).type)]} · ${xml(by(id).name)}</title>`;
+ const rail=(d,c,w=7)=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".105" stroke-width="${w+9}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const circle=(x,y,r,fill,stroke=fill,sw=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+ const terminal=(x,y,c)=>`<path d="M${x} ${y-10}v20" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`;
+ const title=(i,y)=>{
+  const c=palette[i],x=phone?22:mid?23:33,r=phone?15:mid?16:21;
+  return `<g data-row="${names[i]}">${circle(x,y,r,c)}${txt(x,y+(mid||phone?4.6:5.5),'0'+(i+1),mid||phone?13:16,bg,750)}${txt(x+r+(phone?10:mid?9:13),y+(mid||phone?6:8),names[i],phone?19:mid?17:23,ink,660,'start')}${formal?txt(phone?362:x+r+(mid?9:13),phone?y+5:y+(mid?25:32),terms[i],mid||phone?13:15,muted,470,phone?'end':'start'):''}</g>`
+ };
+ const stop=(id,x,y,c)=>{
+  const size=phone?7:mid?9:11;
+  if(id==='project5')return circle(x,y,size+6,bg,ink,3.8)+circle(x,y,size-1,c)+circle(x,y,3,bg);
+  if(['dev','gather','memory'].includes(id)&&!phone){
+   const r=mid?19:24;
+   return circle(x,y,r,bg,c,4)+icon(id,x-r*.54,y-r*.54,r*1.08,c)
+  }
+  return circle(x,y,size+2,bg,bg,3)+circle(x,y,size,bg,c,mid||phone?3.5:4.2)+circle(x,y,mid||phone?2.8:3.6,ink)
+ };
+ const box=(id,x,y,w,h,sz,t,c)=>{
+  const a=w/2,b=h/2,k=8,type=by(id).type;
+  const d={
+   Grouping:`M-${a} -${b}h${.35*w}l8 7H${a}V${b}H-${a}ZM-${a} ${7-b}H${a}`,
+   Principle:`M${k-a} -${b}H${a-k}l${k} ${k}V${b-k}l-${k} ${k}H${k-a}l-${k} -${k}V${k-b}Z`,
+   Resource:`M-${a} -${b}H${a}V${b}H-${a}Z`
+  }[type];
+  const attr=`stroke="${c}" stroke-width="1.6" stroke-linejoin="round" fill="${c}" fill-opacity=".08"`;
+  return open(id)+`<g transform="translate(${x} ${y})">${d?`<path d="${d}" ${attr}/>`:`<rect x="-${a}" y="-${b}" width="${w}" height="${h}" rx="12" ${attr}/>`}${type==='Grouping'?'':icon(type,a-22,-b+5,15,c)}${lines(t,0,type==='Grouping'?4:6,sz,ink,540)}</g></g>`
+ };
+ const parts=[];
+ const add=s=>parts.push(s);
+ const divider=y=>add(`<path d="M8 ${y}H${W-8}" stroke="#2b4056" stroke-width="1"/>`);
+ const stops=[palette[0],palette[1],palette[2],palette[3],palette[3],palette[4]];
+ if(!phone&&!formal){
+  const first=mid?154:209,last=W-(mid?19:27),px=mid?217:293,dx=mid?111:157;
+  const level=mid?[64,199,333,474,617,751]:[59,175,286,404,518,635];
+  const xlists=mid?[[270,547,816],[230,440,650,855],[211,345,479,613,747,881]]:[[348,774,1196],[307,610,916,1223],[290,480,673,867,1057,1246]];
+  // A short diagonal with rounded shoulders keeps each line distinct.
+  const jog=(x,n)=>`H${x}q10 0 17 ${7*n}l${10} ${10*n}q7 ${7*n} 17 ${7*n}`;
+  const offset=[[0,-24,0],[0,0,24,24],[0,0,-24,-24,0,0]];
+  level.slice(0,3).forEach((y,i)=>{
+   const c=stops[i],xs=xlists[i],t=tracks[i];
+   add(title(i,y));
+   const ramp=(j,n)=>jog((xs[j]+xs[j+1])/2-22,n);
+   add(rail(`M${first} ${y}`+(i===0?ramp(0,-1)+ramp(1,1):i===1?ramp(1,1):ramp(1,-1)+ramp(3,1))+`H${last}`,c,mid?5.5:7));
+   add(terminal(last,y+offset[i].at(-1),c));
+   xs.forEach((x,j)=>{
+    const sy=y+offset[i][j],id=t[j],s=mid&&i!==2?wrap(id,true):by(id).name;
+    const ty=sy+(i===0?(mid?43:48):i===1?(mid?-37:-32):mid?33:37);
+    add(open(id)+stop(id,x,sy,c)+lines(s,x,ty,mid?(i===2?15:16):(i===0?21:18.5),ink,i===0?640:560)+'</g>')
+   });
+  });
+  const a=level[3],b=level[4],z=level[5],r=mid?25:32,u=mid?169:222;
+  divider(mid?408:349);
+  add(title(3,a));
+  add(rail(`M${first} ${a}H${last-r}Q${last} ${a} ${last} ${a+r}V${b-r}Q${last} ${b} ${last-r} ${b}H${px}`,stops[3],mid?5.5:7));
+  add(rail(`M${px} ${b}H${u+r}Q${u} ${b} ${u} ${b+r}V${z-r}Q${u} ${z} ${u+r} ${z}H${last}`,stops[5],mid?5:6));
+  add(terminal(last,z,stops[5]));
+  for(let i=3;i<6;i++)tracks[i].forEach((id,j)=>{
+   const x=px+dx*j,y=level[i],s=wrap(id,mid);
+   const size=mid?(i===5?13.1:13.9):i===5?15.7:16.5;
+   let t=s;
+   if(!mid&&['project0','project13','project8'].includes(id))t=wrap(id,true);
+   const ty=y+(mid?31:34)+(t.split('\n').length-1)*size*.62;
+   add(open(id)+stop(id,x,y,stops[i])+lines(t,x,ty,size,id==='project5'?palette[4]:ink,id==='project5'?720:560)+'</g>')
+  });
+ }else if(!phone){
+  const L=mid?148:200,w=W-L-10,ys=mid?[65,202,339,479,617,759]:[60,174,288,406,522,641];
+  const hs=mid?[85,92,92,100,108,115]:[84,87,86,92,96,98];
+  divider(mid?408:348);
+  tracks.forEach((set,i)=>{
+   const y=ys[i],cw=w/set.length;
+   if(i<4)add(title(i,y-9));
+   if(i===5)add(txt(L-14,y+5,'Games',mid?15:17,stops[i],620,'end'));
+   set.forEach((id,j)=>{
+    const x=L+(j+.5)*cw;
+    let t=i===2?by(id).name:wrap(id,mid||i>=3);
+    const sz=mid?[17,15,13,13.3,12.9,12.2][i]:[21,18,16,16,15.7,15.5][i];
+    add(box(id,x,y,cw-(mid?9:14),hs[i],sz,t,stops[i]))
+   });
+   if(i===4){
+    const x=L+cw/2,y0=y+hs[i]/2;
+    add(`<path d="M${x} ${y0}l5 8-5 8-5-8Z" fill="none" stroke="${stops[5]}" stroke-width="1.5"/>`)
+   }
+  });
+ }else{
+  let top=6;
+  const lists=[...tracks.slice(0,3),[...tracks[3],...tracks[4].slice(1),'project5'],tracks[5]];
+  lists.forEach((list,i)=>{
+   const c=palette[i];
+   if(i&&i<4)divider(top-4);
+   if(i<4){add(title(i,top+24));top+=53}
+   if(formal){
+    if(i===4){add(txt(14,top+18,'Games',16,c,650,'start'));top+=32}
+    const cols=i===0?1:2,cell=(W-12)/cols,h=[57,82,70,89,91][i];
+    list.forEach((id,j)=>{
+     let s=i===0||i===2?by(id).name:wrap(id,true);
+     add(box(id,6+cell*(j%cols+.5),top+h*(Math.floor(j/cols)+.5),cell-10,h-9,i===0?16:14,s,c))
+    });
+    top+=h*Math.ceil(list.length/cols)+12;
+   }else{
+    const x=i===4?55:23;
+    const step=[42,42,41,43,43][i],start=top+13,end=start+(list.length-1)*step;
+    if(i===4)add(rail(`M23 ${start-59}v8q0 7 6 13l20 20q6 6 6 13V${end}`,c,5));
+    else add(rail(`M${x} ${start}V${end}`,c,5));
+    list.forEach((id,j)=>{
+     const y=start+j*step;
+     add(open(id)+stop(id,x,y,c)+txt(x+24,y+5.5,by(id).name,i===4?14.9:16.5,id==='project5'?palette[4]:ink,550,'start')+'</g>');
+    });
+    top=end+(i===3?46:32)
+   }
+  });
+ }
+ const accessible=m.rows.map(r=>r.name+' — '+r.members.map(id=>xml(by(id).name)).join(', ')).join('. ')+'. Games — '+tracks[5].map(id=>xml(by(id).name)).join(', ');
+ const margin=exporting?30:0;
+ const actualH=phone?(formal?1898:1740):H;
+ return `<svg xmlns="http://www.w3.org/2000/svg" class="${layout}" viewBox="${-margin} ${-margin*3} ${W+2*margin} ${actualH+margin*4}" role="img" aria-label="${label}. ${accessible}" font-family="Segoe UI, Arial, sans-serif"><title>${head} · ${label}</title>
+ <defs><pattern id="grid${key}" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#4a6984" opacity=".29"/></pattern></defs>
+ <rect x="${-margin}" y="${-margin*3}" width="100%" height="100%" fill="${bg}"/><rect width="${W}" height="${actualH}" fill="url(#grid${key})"/>
+ ${exporting?txt(0,-29,head+' · '+label,30,ink,650,'start'):''}${parts.join('')}</svg>`;
+}
 
 function progress(p){
  const states=['Rehearsed','Known gaps','Proposed','Live'],names=['r','g','p','l'];
@@ -124,42 +203,42 @@ function progress(p){
 }
 const css=`
 *{box-sizing:border-box}
-:root{color:#172f46;font:16px/1.45 'Segoe UI',Arial,sans-serif;background:#fff;--line:#d5dfe5}
+:root{color:#edf5ff;font:16px/1.45 'Segoe UI',Arial,sans-serif;background:#0b1626;--line:#293d53}
 body{margin:0}
 [hidden]{display:none!important}
 a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid #2976be;outline-offset:3px}
-#page{width:min(92%,1450px);min-height:100svh;margin:auto;display:flex;flex-direction:column}
+#page{width:min(94%,1540px);min-height:100svh;margin:auto;display:flex;flex-direction:column}
 header,footer,.title,nav a,button,#save{display:flex;align-items:center}
 header,footer{justify-content:space-between;gap:12px}
-header{border-bottom:1px solid var(--line);min-height:clamp(78px,11vh,112px)}
+header{border-bottom:1px solid var(--line);min-height:clamp(70px,10vh,96px)}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.1vw,34px);letter-spacing:-.043em;font-weight:650;line-height:1.15}
 .title{gap:15px}.title svg{width:41px;height:40px}
-nav{display:flex;gap:2px;background:#eff3f6;border-radius:11px;padding:4px}nav a{font-size:15px;font-weight:600;justify-content:center;min-height:36px;padding:6px 21px;color:#516477;border-radius:8px}nav a[aria-current]{background:white;color:#142f48;box-shadow:0 1px 5px #0e273624}
-nav a:hover,#save:hover,button:hover{color:#005d72;background-color:#f9fbfc}
+nav{display:flex;gap:2px;background:#13253a;border-radius:11px;padding:4px}nav a{font-size:15px;font-weight:600;justify-content:center;min-height:36px;padding:6px 18px;color:#b7c8dc;border-radius:8px}nav a[aria-current]{background:#213d53;color:#81f8dc;box-shadow:inset 0 -2px #37deaf}
+nav a:hover,#save:hover,button:hover{color:#92ffe4;background-color:#1b3348}
 main{flex:1;display:grid;align-items:center}
-#canvas{background-image:radial-gradient(circle,#d9e3ea99 .78px,transparent .92px);background-size:21px 21px;background-position:11px 15px}
-#canvas svg{width:100%;height:auto;max-height:calc(100svh - clamp(78px,11vh,112px) - 74px);min-height:460px;display:block}
+#canvas{background:#0b1626}
+#canvas svg{width:100%;height:auto;max-height:calc(100svh - clamp(70px,10vh,96px) - 58px);min-height:460px;display:block}
 #canvas .phone,#canvas .mid{display:none}
-footer{border-top:1px solid var(--line);min-height:72px;color:#566b7a;font-size:14px}
-button,#save{gap:10px;font-size:14px;font-weight:560;border-radius:6px;border:0;background:transparent;padding:9px 0}
+footer{border-top:1px solid var(--line);min-height:56px;color:#b6cadd;font-size:14px}
+#save{gap:9px;font-size:14px;font-weight:560;border-radius:6px;border:0;background:transparent;padding:9px 0}
 #save{margin-left:auto}button span{width:35px;height:20px;display:flex;align-items:center;border:1px solid #9aabba;background:#f3f6f7;border-radius:16px;padding:3px}button span:before{content:'';width:12px;height:12px;background:#647889;border-radius:50%}button[aria-checked=true] span{justify-content:flex-end;background:#146950;border-color:#146950}button[aria-checked=true] span:before{background:white}
-#legend{margin-left:auto;font-size:13px;color:#596e7c}
+#legend{color:#c3d4e5}#legend b{padding:0 8px;color:#7992ac}
 .progress{padding:42px 2%;margin:0 auto;width:100%;max-width:1160px}
 h2{font-size:clamp(27px,3vw,42px);letter-spacing:-.04em;font-weight:640}
-.progress p{font-size:17px;color:#546678;margin-top:8px}
+.progress p{font-size:17px;color:#b9ccdf;margin-top:8px}
 .summary{display:flex;justify-content:space-between;gap:23px;margin:34px 0;padding-right:2%;font-weight:550}
 .summary div{display:flex;align-items:center;gap:10px}i{display:inline-block;width:19px;height:19px;flex-shrink:0;border-radius:50%;background:white}
-.r{border:3px solid #197468;background:#197468;box-shadow:inset 0 0 0 2px #fff}.g{border:3px solid #c05036;background:#fff3ea}.p{border:2px dashed #7b8b99}.l{background:#263c52}
+.r{border:3px solid #37deaf;background:#37deaf;box-shadow:inset 0 0 0 2px #0b1626}.g{border:3px solid #ff927d;background:#0b1626}.p{border:2px dashed #a5b8d2;background:#0b1626}.l{background:#a9ceec}
 .summary b{font-size:30px;font-weight:620}.area{display:grid;align-items:center;grid-template-columns:31% 1fr;gap:18px;border-top:1px solid var(--line);padding:26px 0}
 .area h3{font-size:clamp(17px,1.55vw,21px);line-height:1.25;font-weight:600}
 .track{display:flex;align-items:center;justify-content:space-between;position:relative;max-width:660px}
-.track:before{content:'';position:absolute;left:8px;right:8px;height:3px;background:#dee7eb;z-index:-1}
-.numbers{margin-top:11px;display:flex;flex-wrap:wrap;gap:4px 18px;color:#415a6b;font-size:15px}
+.track:before{content:'';position:absolute;left:8px;right:8px;height:3px;background:#314962;z-index:-1}
+.numbers{margin-top:11px;display:flex;flex-wrap:wrap;gap:4px 18px;color:#b9ccdf;font-size:15px}
 .progress .note{font-size:15px;margin-top:14px}
 @media(min-width:1051px) and (max-height:680px){header{min-height:66px}footer{min-height:52px}#canvas svg{max-height:calc(100svh - 120px);min-height:455px}}
-@media(max-width:1050px){
- #canvas .wide{display:none}#canvas .mid{display:block;min-height:0;max-height:calc(100svh - 136px)}
+@media(max-width:1000px){
+ #canvas .wide{display:none}#canvas .mid{display:block;min-height:0;max-height:calc(100svh - 138px)}
  #page{width:94%}header{min-height:74px}footer{min-height:60px}.title{gap:9px}
  .title svg{width:34px}nav a{font-size:14px;padding:6px 15px}
  .progress{padding:26px 0}.summary{gap:10px}.summary div{gap:6px;font-size:15px}
@@ -167,19 +246,19 @@ h2{font-size:clamp(27px,3vw,42px);letter-spacing:-.04em;font-weight:640}
 @media(max-width:740px){
  header{padding:19px 0 14px;flex-direction:column;justify-content:center;gap:14px}
  h1{font-size:clamp(18px,5.5vw,25px)}.title svg{width:29px;height:29px}
- nav{width:100%;max-width:430px}nav a{width:50%;min-height:32px}
+ nav{width:100%;max-width:430px}nav a{white-space:nowrap;flex:1;min-height:32px;padding:4px 5px;font-size:clamp(12px,3.8vw,15px)}
  #page{width:min(93%,490px)}#canvas .mid{display:none}#canvas .phone{display:block;max-height:none;min-height:0}
  .progress{padding:17px 6px}.progress p{font-size:15px}.area{display:block;padding:18px 0}
  .summary{display:grid;grid-template-columns:1fr 1fr;row-gap:6px;margin:18px 0}.summary b{font-size:22px}
  .track{margin-top:17px}.track i{width:15px;height:15px}.numbers{font-size:13px;gap:12px}
  .progress .note{font-size:13px}.area h3{font-size:17px}
- footer{flex-wrap:wrap;gap:4px 10px;padding:6px 0 12px}button,#save{font-size:13px;gap:7px}#legend{order:3;flex:0 0 100%;text-align:center;font-size:12px}
+ footer{flex-wrap:wrap;gap:4px 10px;padding:6px 0 12px}button,#save{font-size:13px;gap:7px}#legend{font-size:13px}
 }
 @page{size:A4 landscape;margin:10mm}
 @media print{
- #page{width:100%;min-height:0}nav,button,#save,footer{display:none}
+ #page{width:100%;min-height:0}nav,button,#save,footer{display:none}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  header{min-height:55px;padding-bottom:8px}#canvas{background:none}#canvas .mid,#canvas .phone{display:none}
- #canvas .wide{display:block;max-height:none;min-height:0}.progress{padding:12px}.area{padding:16px 0}
+ #canvas .wide{display:block;max-height:166mm;min-height:0}.progress{padding:12px}.area{padding:16px 0}
 }
 `;
 const runtime=`
@@ -187,40 +266,36 @@ const el=id=>document.getElementById(id);
 function update(){
  const evidence=location.hash==='#progress';
  const formal=location.hash==='#notation';
- if(!evidence)document.querySelector('nav a').href=formal?'#notation':'#map';
  el('canvas').hidden=evidence;
  el('progressPage').hidden=!evidence;
- el('notationToggle').hidden=evidence;
- el('notationToggle').setAttribute('aria-checked',String(formal));
  el('diagram').hidden=formal;el('formal').hidden=!formal;
  el('save').hidden=evidence;el('legend').hidden=evidence;
  el('date').hidden=!evidence;
  for(const link of document.querySelectorAll('nav a')){
-  if((link.hash==='#progress')===evidence)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')
+  if(link.hash===(evidence?'#progress':formal?'#notation':'#map'))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')
  }
  if(!evidence){
   const svg=el(formal?'formal':'diagram').querySelector('.wide').cloneNode(true);
-  svg.setAttribute('viewBox','-35 -86 1390 808');
+  svg.setAttribute('viewBox','-30 -90 1420 840');
   const label=document.createElementNS(svg.namespaceURI,'text');
-  label.setAttribute('x','0');label.setAttribute('y','-30');label.setAttribute('font-size','30');label.setAttribute('font-weight','600');label.setAttribute('fill','#172f46');
-  label.textContent=document.querySelector('h1').textContent+(formal?' · ArchiMate 4':'');
+  label.setAttribute('x','0');label.setAttribute('y','-30');label.setAttribute('font-size','30');label.setAttribute('font-weight','600');label.setAttribute('fill','#edf5ff');
+  label.textContent=document.querySelector('h1').textContent+(formal?' · ArchiMate 4':' · Transit map');
   const bg=document.createElementNS(svg.namespaceURI,'rect');
-  Object.entries({x:-35,y:-86,width:1390,height:808,fill:'#fff'}).forEach(([k,v])=>bg.setAttribute(k,v));
+  Object.entries({x:-30,y:-90,width:1420,height:840,fill:'#0b1626'}).forEach(([k,v])=>bg.setAttribute(k,v));
   svg.prepend(bg,label);el('save').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
   el('save').download=formal?'ArchiMate-4.svg':'Architecture.svg'
  }
  window.scrollTo(0,0);
 }
-el('notationToggle').onclick=()=>{location.hash=location.hash==='#notation'?'map':'notation'};
 window.addEventListener('hashchange',update);update();
 `;
-function render(m,exampleLabel){
+function render(m){
  const versions=k=>['wide','mid','phone'].map(v=>diagram(m,k,v)).join('');
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>${head} · Architecture</title><style>${css}</style></head>
- <body><div id="page"><header><div class="title"><svg viewBox="0 0 42 39" aria-hidden="true" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#17334c" d="M3 9h12l6-6"/><path stroke="#14845b" d="M3 18h16L32 5"/><path stroke="#bf493d" d="M3 27h19l16-16"/><path stroke="#df7b16" d="M3 36h23l12-12"/><circle cx="11" cy="18" r="3" stroke="#14845b" fill="white" stroke-width="2.7"/></svg><h1>${head}</h1></div>
- <nav aria-label="View"><a href="#map" aria-current="page">Architecture</a><a href="#progress">Progress</a></nav></header>
+ <body><div id="page"><header><div class="title"><svg viewBox="0 0 42 39" aria-hidden="true" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#66c5ff" d="M3 9h12l6-6"/><path stroke="#37deaf" d="M3 18h16L32 5"/><path stroke="#b29bff" d="M3 27h19l16-16"/><path stroke="#ffb54d" d="M3 36h23l12-12"/><circle cx="11" cy="18" r="3" stroke="#37deaf" fill="white" stroke-width="2.7"/></svg><h1>${head}</h1></div>
+ <nav aria-label="View"><a href="#map" aria-current="page">Transit map</a><a href="#notation">ArchiMate 4</a><a href="#progress">Progress</a></nav></header>
  <main><div id="canvas"><div id="diagram">${versions('map')}</div><div id="formal" hidden>${versions('notation')}</div></div>${progress(m.progress)}</main>
- <footer><button id="notationToggle" role="switch" aria-checked="false"><span></span>ArchiMate 4 notation</button><span id="legend">${exampleLabel}</span><a id="save" download="Architecture.svg"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M2 12v5h16v-5"/></svg>Save SVG</a><span id="date" hidden>Snapshot · ${m.progress.date}</span></footer>
+ <footer><span id="legend">14 projects <b>·</b> 7 games</span><a id="save" download="Architecture.svg"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M2 12v5h16v-5"/></svg>Save SVG</a><span id="date" hidden>Snapshot · ${m.progress.date}</span></footer>
  </div><script>${runtime}</script></body></html>`
 }
 module.exports={overview,diagram,render};

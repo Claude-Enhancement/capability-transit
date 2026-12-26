@@ -7,9 +7,9 @@ if(!net.publicView||net.board.focus.length||net.revisions.length||Object.values(
 if(/https?:|@|[<>]|file:|[a-z]:[\\/]|[0-9a-f]{32,}/i.test(JSON.stringify([net,design,read('assessment')])))throw Error('Unexpected non-public data');
 const allowed=["trust","away","portable","current","overnight","once","fresh","localstop","receipt","owner","reader","store","first","second","worker","checker","collector","decider","keeper","coordinator","builder","verifier","collect","approve","assemble","pause","queue","route","build","verify","recover","dispute","ready","lost","claim","decision","brief","question","result","ledger","context","dispatch","draft","checks","infra","tools","pipelines","dashboards","finance","law","learner","analyst","interpret","working","refine","methods","protected","assistant","guide","recap","record","basis","authorize","permit"];
 if(JSON.stringify(design.elements.map(e=>e.id))!==JSON.stringify(allowed))throw Error('Review any new public concept before publishing');
-const examples=['Platform','Field notes','Study planner','Book club','Garden log','Puzzle game'].map((name,i)=>['example'+i,name]);
-const m=sheet.overview(net,design,examples);
-const html=sheet.render(m,'Fictional project examples');
+const portfolio=read('portfolio');
+const m=sheet.overview(net,design,portfolio);
+const html=sheet.render(m);
 fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'dist','index.html'),html);
 console.log('Public architecture and progress built');
