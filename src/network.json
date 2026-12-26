@@ -6,99 +6,22 @@
       "ref": "gather",
       "name": "Data gathering",
       "goal": "Find trustworthy information and notice when it changes.",
-      "detail": "Bring in only the material each project is allowed to use. Preserve the source and flag gaps before anyone acts on it.",
+      "detail": "Find permitted sources and assess them before relying on them. A claim stays tied to its origin when another area uses it.",
       "color": "#ffb754",
-      "stations": [
-        {
-          "id": "G01",
-          "label": "Source discovery",
-          "title": "Find relevant sources",
-          "outcome": "Find useful sources for a question and explain what each can contribute.",
-          "state": "p",
-          "proof": "The collection trials started with known files. They did not discover sources.",
-          "test": "Find the relevant sources in a mixed set and explain which gaps remain.",
-          "ref": "capture"
-        },
-        {
-          "id": "G02",
-          "label": "Access limits",
-          "title": "Respect access and purpose",
-          "outcome": "Collect only what the owner permits for this project and purpose.",
-          "state": "p",
-          "proof": "The exercises used preselected fictional inputs.",
-          "test": "Revoke one source mid-run. Stop its reads and keep unrelated collection working.",
-          "ref": "m0"
-        },
-        {
-          "id": "G03",
-          "label": "Collection",
-          "title": "Collect source material",
-          "outcome": "Capture permitted material without losing entries or creating duplicates on retry.",
-          "state": "r",
-          "proof": "Two fictional exports accounted for 31 input rows and 19 distinct texts.",
-          "test": "Resume after an interrupted import with every row accounted for exactly once.",
-          "ref": "capture"
-        },
-        {
-          "id": "G04",
-          "label": "Extraction",
-          "title": "Extract facts and claims",
-          "outcome": "Extract claims with enough surrounding text to check their original meaning.",
-          "state": "r",
-          "proof": "Six invented pages produced three proposals. None became an approval.",
-          "test": "Preserve qualifications, rejected claims and source locations on unfamiliar examples.",
-          "ref": "bridge"
-        },
-        {
-          "id": "G05",
-          "label": "Normalization",
-          "title": "Normalize incoming data",
-          "outcome": "Make different dates, names, units and formats comparable while keeping the originals.",
-          "state": "r",
-          "proof": "The phone and chat exercise reconciled shared text from two input formats.",
-          "test": "Handle different units, local dates and duplicate names without changing the source.",
-          "ref": "capture"
-        },
-        {
-          "id": "G06",
-          "label": "Source quality",
-          "title": "Assess source reliability",
-          "outcome": "Judge freshness, authority and relevance for the question being asked.",
-          "state": "p",
-          "proof": "Source links exist. A link alone says little about authority or freshness.",
-          "test": "Distinguish a current primary source from several stale copies and explain why.",
-          "ref": "future"
-        },
-        {
-          "id": "G07",
-          "label": "Corroboration",
-          "title": "Compare independent accounts",
-          "outcome": "Identify agreement, contradictions and circular reporting across sources.",
-          "state": "p",
-          "proof": "Decision conflicts were tested. Independent corroboration of source claims is still open.",
-          "test": "Recognize when three claims repeat one original source and surface a conflicting account.",
-          "ref": "probes"
-        },
-        {
-          "id": "G08",
-          "label": "Change detection",
-          "title": "Track source changes",
-          "outcome": "Notice new, edited, missing and withdrawn material without restarting the whole collection.",
-          "state": "r",
-          "proof": "Incremental input, replay and two withdrawals were exercised on fictional exports.",
-          "test": "Recover a missed update after an outage and distinguish deletion from lost access.",
-          "ref": "capture"
-        },
-        {
-          "id": "G09",
-          "label": "Coverage",
-          "title": "Detect missing inputs",
-          "outcome": "Expose gaps in collection so an incomplete view cannot silently drive a decision.",
-          "state": "g",
-          "proof": "Omitting one side of a conflict made the surviving choice look current in probe P4.",
-          "test": "Withhold a dependent answer until every required input is present or the gap is explicit.",
-          "ref": "probes"
-        }
+      "order": [
+        "G01",
+        "G03",
+        "G04",
+        "S05",
+        "S06",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "G05",
+        "G06",
+        "G07",
+        "G09"
       ]
     },
     {
@@ -106,99 +29,20 @@
       "ref": "memory",
       "name": "Memory",
       "goal": "Recover the right decision with its history intact.",
-      "detail": "Carry decisions, context and evidence across sessions and tools. Keep a proposal separate from a decision you approved.",
+      "detail": "Carry decisions and evidence across sessions. Approval gives a decision authority. A successful check alone cannot grant it.",
       "color": "#35e0bd",
-      "stations": [
-        {
-          "id": "M01",
-          "label": "Project scope",
-          "title": "Separate project context",
-          "outcome": "Keep project boundaries intact when two projects use the same names or rules.",
-          "state": "g",
-          "proof": "One shared subject caused a false conflict. Project-specific keys fixed that example, leaving access isolation unproven.",
-          "test": "Show that unrelated projects never leak choices, even after a restart or an import.",
-          "ref": "probes"
-        },
-        {
-          "id": "M02",
-          "label": "Context assembly",
-          "title": "Prepare a current brief",
-          "outcome": "Reconstruct only the relevant, current decisions and open questions for a fresh session.",
-          "state": "r",
-          "proof": "A new session answered ten questions from a supplied digest. Another handoff correctly flagged overdue decisions.",
-          "test": "Start with no conversation history. Find the right brief automatically and cite its sources.",
-          "ref": "bridge"
-        },
-        {
-          "id": "M03",
-          "label": "Source history",
-          "title": "Preserve origin and history",
-          "outcome": "Keep each source, version and collection time connected to every claim it supports.",
-          "state": "r",
-          "proof": "The fictional interchange preserved all 15 records, including older decisions and proposals.",
-          "test": "Trace a changed answer back through every version to its original source.",
-          "ref": "bridge"
-        },
-        {
-          "id": "M04",
-          "label": "Search & recall",
-          "title": "Retrieve relevant knowledge",
-          "outcome": "Answer questions using permitted records and show when the evidence is missing.",
-          "state": "r",
-          "proof": "Search kept 17 texts after two withdrawals and a replay in the two-source trial.",
-          "test": "Answer an unfamiliar question with citations or say what is missing without guessing.",
-          "ref": "capture"
-        },
-        {
-          "id": "M05",
-          "label": "Decisions",
-          "title": "Manage approved decisions",
-          "outcome": "Distinguish suggestions from approved choices and respect replacements and expiry.",
-          "state": "r",
-          "proof": "A correction replaced 24 with 28. A proposal for 40 stayed unapproved. An expired choice stayed expired.",
-          "test": "Verify who can approve a change and apply the right decision at different dates.",
-          "ref": "bridge"
-        },
-        {
-          "id": "M06",
-          "label": "Evidence links",
-          "title": "Bind proof to a revision",
-          "outcome": "Attach a check to the exact decision, work product and inputs it covered.",
-          "state": "g",
-          "proof": "Probe P5 changed the draft label while the earlier decision still appeared verified.",
-          "test": "Invalidate the result when a draft or a required input changes. Retain the old evidence as history.",
-          "ref": "probes"
-        },
-        {
-          "id": "M07",
-          "label": "Conflicts",
-          "title": "Resolve conflicting knowledge",
-          "outcome": "Keep disagreements visible and pause only work that needs the disputed information.",
-          "state": "r",
-          "proof": "Two conflicting approved choices produced no current winner, even with separate checks.",
-          "test": "Keep the affected job waiting while an unrelated job continues. Resume after an explicit correction.",
-          "ref": "probes"
-        },
-        {
-          "id": "M08",
-          "label": "Corrections",
-          "title": "Correct and withdraw knowledge",
-          "outcome": "Carry corrections and withdrawals through answers, summaries, indexes and restored copies.",
-          "state": "g",
-          "proof": "One managed report removed withdrawn text. A separately worded summary survived a restore in probe P8.",
-          "test": "Withdraw one source and confirm that every dependent copy is removed or rebuilt without it.",
-          "ref": "probes"
-        },
-        {
-          "id": "M09",
-          "label": "Recovery",
-          "title": "Recover portable memory",
-          "outcome": "Recover the full history, permissions and pending decisions in an empty replacement environment.",
-          "state": "g",
-          "proof": "Copying only current rows lost five of 15 records. Flattening the archive revived an expired choice.",
-          "test": "Restore into an empty store and compare history, permissions, withdrawals and current answers. Check failure paths separately.",
-          "ref": "probes"
-        }
+      "order": [
+        "M05",
+        "S05",
+        "S06",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S07",
+        "S08",
+        "M08",
+        "M09"
       ]
     },
     {
@@ -206,124 +50,48 @@
       "ref": "dev",
       "name": "Development & maintenance",
       "goal": "Keep useful work moving while you are away.",
-      "detail": "Turn a trusted brief into a checked change. Isolate blocked work, resume safely and replace individual tools without losing progress.",
+      "detail": "Turn a trusted brief into an independently checked change. Coordinate work and resume it safely across tools.",
       "color": "#b09aff",
-      "stations": [
-        {
-          "id": "D01",
-          "label": "Outcomes",
-          "title": "Define outcomes and acceptance",
-          "outcome": "Turn a request into an observable result with conditions for success and for stopping.",
-          "state": "p",
-          "proof": "People supplied acceptance criteria for existing examples. Independent interpretation of a new request remains untested.",
-          "test": "Use a new request to distinguish essential outcomes from assumptions and raise only consequential ambiguity.",
-          "ref": "factory"
-        },
-        {
-          "id": "D02",
-          "label": "Work briefs",
-          "title": "Scope a work order",
-          "outcome": "Specify allowed inputs, decisions, limits and the expected result for a bounded piece of work.",
-          "state": "r",
-          "proof": "A fresh worker received a reviewed brief. A later handoff regenerated the exact reviewed message.",
-          "test": "Reject a stale decision before work starts and pass only the inputs permitted for that job.",
-          "ref": "bridge"
-        },
-        {
-          "id": "D03",
-          "label": "Modular design",
-          "title": "Design replaceable modules",
-          "outcome": "Separate responsibilities and define stable contracts so one part can change independently.",
-          "state": "r",
-          "proof": "An existing report interface read the 15-record interchange from a separate memory prototype.",
-          "test": "Replace a module independently and run the same contract tests without changing its consumers.",
-          "ref": "bridge"
-        },
-        {
-          "id": "D04",
-          "label": "Coordination",
-          "title": "Coordinate independent work",
-          "outcome": "Route work, preserve attempts and resume independent projects with few interruptions.",
-          "state": "p",
-          "proof": "One supervised handoff was rehearsed. Multi-project operation through an interruption remains open.",
-          "test": "Pause one job for owner input, finish a second and resume the first without duplicate actions.",
-          "ref": "factory"
-        },
-        {
-          "id": "D05",
-          "label": "Build & integrate",
-          "title": "Build and integrate changes",
-          "outcome": "Produce an inspectable change from an agreed brief and combine it with the existing system.",
-          "state": "r",
-          "proof": "A report filter was built from a reviewed brief and integrated after an independent check.",
-          "test": "Repeat delivery on a different module with the same quality checks and a reproducible handoff.",
-          "ref": "handoff"
-        },
-        {
-          "id": "D06",
-          "label": "Verification",
-          "title": "Verify the exact change",
-          "outcome": "Test a specific revision independently against the outcome, including failure and recovery cases.",
-          "state": "r",
-          "proof": "Independent checks exercised the report filter and fictional memory examples. Their scope was limited to those revisions.",
-          "test": "Reject a modified candidate and reproduce the previous verdict using the exact prior inputs.",
-          "ref": "handoff"
-        },
-        {
-          "id": "D07",
-          "label": "Release & revert",
-          "title": "Release and roll back safely",
-          "outcome": "Deliver only an authorized revision and restore the previous working state if delivery fails.",
-          "state": "p",
-          "proof": "No release or rollback has been demonstrated.",
-          "test": "Rehearse a failed release, verify safe reversal and preserve decisions created in the meantime.",
-          "ref": "drafts"
-        },
-        {
-          "id": "D08",
-          "label": "Repair",
-          "title": "Diagnose and repair faults",
-          "outcome": "Identify the cause of failures and verify a repair without disrupting unrelated work.",
-          "state": "r",
-          "proof": "A fictional pending decision exposed a stale dashboard summary. A targeted fix passed that example.",
-          "test": "Repeat a repair on a different module and show that the original failure stays fixed.",
-          "ref": "handoff"
-        },
-        {
-          "id": "D09",
-          "label": "Tool changes",
-          "title": "Resume across tool changes",
-          "outcome": "Switch coordinators or workers without losing the job history, approval limits or receipts.",
-          "state": "p",
-          "proof": "A written replacement scenario exists. Switching to a candidate and back has not run.",
-          "test": "Change coordinators and back with a correction and a pending action. Do not retry until its result is known.",
-          "ref": "factory"
-        }
+      "order": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S07",
+        "S08",
+        "D07",
+        "D08",
+        "D09"
       ]
     }
   ],
   "links": [
     [
       "G03",
-      "M03",
+      "S03",
       "Sources",
       "Collected material and its origin become a traceable source record."
     ],
     [
       "G07",
-      "M07",
+      "S06",
       "Disputes",
       "Conflicting claims enter memory as open questions."
     ],
     [
-      "M02",
+      "S07",
       "D02",
       "Brief",
       "A dated set of approved decisions limits a new work order."
     ],
     [
-      "D06",
-      "M06",
+      "S08",
+      "S03",
       "Results",
       "The check result returns with the exact revision and inputs it covered."
     ]
@@ -339,7 +107,7 @@
     ],
     [
       "Test and verification",
-      "Check the exact result independently and retain the evidence."
+      "Require independent evidence in every area. The verification capability performs a specific check."
     ],
     [
       "Modularity & composability",
@@ -405,15 +173,19 @@
       "Only a supported and approved change reaches the builder. The old decision remains part of the history.",
       [
         [
-          "G08",
+          "S05",
           "Notice a revised notice without importing everything again."
+        ],
+        [
+          "S02",
+          "Label the notice as a source claim. Classification alone cannot approve a decision."
         ],
         [
           "G07",
           "Compare it with independent sources. Flag the disagreement."
         ],
         [
-          "M07",
+          "S06",
           "Hold the affected choice open until its meaning is clear."
         ],
         [
@@ -421,7 +193,7 @@
           "Record the owner’s approval of 28. Keep the previous 24 and the suggestion of 40 distinct."
         ],
         [
-          "M02",
+          "S07",
           "Rebuild the brief with the approved figure and its source."
         ],
         [
@@ -436,12 +208,16 @@
       "One concise question awaits you. The unrelated project has a checked draft. No release occurs without authority.",
       [
         [
-          "M01",
+          "S01",
           "Keep two projects separate even when both refer to capacity."
         ],
         [
-          "M07",
+          "S06",
           "The first project has conflicting instructions. Pause only the work that depends on them."
+        ],
+        [
+          "S07",
+          "Assemble a current brief for the second project without disclosing the first project’s decisions."
         ],
         [
           "D04",
@@ -452,11 +228,11 @@
           "Produce an inspectable draft of the second project’s report."
         ],
         [
-          "D06",
+          "S08",
           "Check that exact draft independently."
         ],
         [
-          "M06",
+          "S03",
           "Keep the result and revision together for your return."
         ]
       ]
@@ -471,19 +247,23 @@
           "Preserve the attempt ID and mark the outcome as uncertain."
         ],
         [
-          "M02",
+          "S07",
           "Recover the latest decision and work history outside the coordinator."
+        ],
+        [
+          "S04",
+          "Find any existing submission or receipt for this attempt before deciding whether work must be repeated."
         ],
         [
           "D09",
           "Switch coordinators and look up the missing receipt."
         ],
         [
-          "D06",
+          "S08",
           "Verify the existing draft instead of resubmitting it."
         ],
         [
-          "M06",
+          "S03",
           "Return the evidence to the project and switch back."
         ]
       ]
@@ -494,12 +274,12 @@
       "No derived answer revives the note. Unrelated material stays available after recovery.",
       [
         [
-          "G08",
+          "S05",
           "Receive the withdrawal and distinguish it from a temporary access error."
         ],
         [
-          "M03",
-          "Trace summaries, copies and decisions derived from this note."
+          "S03",
+          "Trace the summaries, copies and decisions derived from this note."
         ],
         [
           "M08",
@@ -510,7 +290,7 @@
           "Restore an older backup into an empty environment and reapply withdrawals."
         ],
         [
-          "M04",
+          "S04",
           "Confirm that neither the original nor its paraphrase can be retrieved."
         ]
       ]
@@ -529,5 +309,368 @@
     "focus": []
   },
   "revisions": [],
+  "aliases": {
+    "G02": "S01",
+    "M01": "S01",
+    "M03": "S03",
+    "M06": "S03",
+    "M04": "S04",
+    "G08": "S05",
+    "M07": "S06",
+    "M02": "S07",
+    "D06": "S08"
+  },
+  "capabilities": [
+    {
+      "id": "S01",
+      "label": "Scope",
+      "title": "Enforce scope and permissions",
+      "outcome": "Limit each read, write and action to its authorized project and purpose.",
+      "state": "g",
+      "proof": "Two projects using one subject key interfered. Separate keys fixed that case. Access isolation and revocation remain unverified.",
+      "test": "Revoke a source for one project in a running job. Stop its dependent reads and writes, keep the other job moving and repeat after restart.",
+      "ref": "probes",
+      "uses": {
+        "G": "Check the source, purpose and permission before collection. Stop when permission expires.",
+        "M": "Keep projects with the same subject separate. Enforce access on reads, writes and recovery.",
+        "D": "Restrict each job to its approved inputs and actions. Stop only the part that would exceed scope."
+      }
+    },
+    {
+      "id": "S02",
+      "label": "Classification",
+      "title": "Classify information",
+      "outcome": "Use consistent labels for meaning, sensitivity and handling across the platform.",
+      "state": "p",
+      "proof": "One intake trial sorted fictional messages. No shared vocabulary has been tested across the three areas.",
+      "test": "Classify the same example as it moves from intake to memory to a draft. Keep its restrictions even if the wording changes.",
+      "ref": "capture",
+      "uses": {
+        "G": "Label incoming material by source type, sensitivity and whether it is an observation or claim.",
+        "M": "Distinguish source, proposal, approved decision and verification result without changing their authority.",
+        "D": "Identify requirements, defects and test results. Carry restrictions into derived artifacts."
+      }
+    },
+    {
+      "id": "S03",
+      "label": "Traceability",
+      "title": "Trace sources and revisions",
+      "outcome": "Follow a claim, decision or result back to its exact inputs and versions.",
+      "state": "g",
+      "proof": "All 15 records survived one interchange. Probe P5 still showed a decision as verified after the linked draft changed.",
+      "test": "Follow a source through an approved choice into a draft and its check. Change the draft and invalidate only the dependent result.",
+      "ref": "probes",
+      "uses": {
+        "G": "Retain origin, collection time and version for each extracted claim.",
+        "M": "Connect current decisions with sources, predecessors and dependent summaries.",
+        "D": "Attach proof to the exact candidate and input versions. A changed draft needs a fresh verdict."
+      }
+    },
+    {
+      "id": "S04",
+      "label": "Search",
+      "title": "Find relevant evidence",
+      "outcome": "Locate the right permitted material and say when evidence is missing.",
+      "state": "r",
+      "proof": "Search kept 17 texts after two withdrawals and a replay in the two-source trial.",
+      "test": "Find a source, a decision and the exact check it supports from an unfamiliar question. Explain any missing link.",
+      "ref": "capture",
+      "uses": {
+        "G": "Find relevant material within known, permitted sources before collecting more.",
+        "M": "Retrieve decisions and citations for a question without reviving an obsolete answer.",
+        "D": "Find related requirements, earlier fixes and checks before planning a change."
+      }
+    },
+    {
+      "id": "S05",
+      "label": "Changes",
+      "title": "Detect material changes",
+      "outcome": "Distinguish edits, additions, expiry and withdrawals from interrupted access.",
+      "state": "r",
+      "proof": "Fictional imports handled replay and two withdrawals. A date change expired a choice without restoring a predecessor.",
+      "test": "Recover a missed update after an outage. Detect expiry without an edit and distinguish deletion from lost access.",
+      "ref": "capture",
+      "uses": {
+        "G": "Notice new, edited, missing or withdrawn material without repeating an entire import.",
+        "M": "Flag decisions and briefs affected by revised sources, expiry or withdrawal."
+      }
+    },
+    {
+      "id": "S06",
+      "label": "Conflicts",
+      "title": "Handle conflicting evidence",
+      "outcome": "Keep conflicting evidence visible and withhold a conclusion until it is resolved.",
+      "state": "r",
+      "proof": "Two conflicting approved choices produced no current winner, even with separate checks.",
+      "test": "Keep the affected job waiting while an unrelated job continues. Resume after an explicit correction.",
+      "ref": "probes",
+      "uses": {
+        "G": "Surface contradictory source claims and retain both accounts with their context.",
+        "M": "Keep incompatible decisions unresolved until an authorized choice or correction arrives."
+      }
+    },
+    {
+      "id": "S07",
+      "label": "Briefs",
+      "title": "Assemble trusted context",
+      "outcome": "Prepare a dated, bounded brief that another session can use without a transcript.",
+      "state": "r",
+      "proof": "A new session answered ten questions from a supplied digest. Another handoff correctly flagged overdue decisions.",
+      "test": "Start with no conversation history. Find the right brief automatically and cite its sources.",
+      "ref": "bridge",
+      "uses": {
+        "M": "Select current decisions, open questions and citations for the task.",
+        "D": "Recover the permitted context for a worker and check its freshness before acting."
+      }
+    },
+    {
+      "id": "S08",
+      "label": "Verification",
+      "title": "Verify independently",
+      "outcome": "Check a precise result against independent evidence and acceptance criteria.",
+      "state": "r",
+      "proof": "Independent checks exercised the report filter and fictional memory examples. Their scope was limited to those revisions.",
+      "test": "Recheck a decision from its sources and a draft from its input versions. A pass cannot grant approval or release authority.",
+      "ref": "handoff",
+      "uses": {
+        "M": "Verify a proposed answer or correction against its cited sources. Leave owner approval separate.",
+        "D": "Check an exact revision against independent tests and recovery cases."
+      }
+    },
+    {
+      "id": "G01",
+      "label": "Discovery",
+      "title": "Find relevant sources",
+      "outcome": "Find useful sources for a question and explain what each can contribute.",
+      "state": "p",
+      "proof": "The collection trials started with known files. They did not discover sources.",
+      "test": "Find the relevant sources in a mixed set and explain which gaps remain.",
+      "ref": "capture",
+      "uses": {
+        "G": "Find useful sources for a question and explain what each can contribute."
+      }
+    },
+    {
+      "id": "G03",
+      "label": "Collection",
+      "title": "Collect source material",
+      "outcome": "Capture permitted material without losing entries or creating duplicates on retry.",
+      "state": "r",
+      "proof": "Two fictional exports accounted for 31 input rows and 19 distinct texts.",
+      "test": "Resume after an interrupted import with every row accounted for exactly once.",
+      "ref": "capture",
+      "uses": {
+        "G": "Capture permitted material without losing entries or creating duplicates on retry."
+      }
+    },
+    {
+      "id": "G04",
+      "label": "Extraction",
+      "title": "Extract facts and claims",
+      "outcome": "Extract claims with enough surrounding text to check their original meaning.",
+      "state": "r",
+      "proof": "Six invented pages produced three proposals. None became an approval.",
+      "test": "Preserve qualifications, rejected claims and source locations on unfamiliar examples.",
+      "ref": "bridge",
+      "uses": {
+        "G": "Extract claims with enough surrounding text to check their original meaning."
+      }
+    },
+    {
+      "id": "G05",
+      "label": "Normalize",
+      "title": "Normalize incoming data",
+      "outcome": "Make different dates, names, units and formats comparable while keeping the originals.",
+      "state": "r",
+      "proof": "The phone and chat exercise reconciled shared text from two input formats.",
+      "test": "Handle different units, local dates and duplicate names without changing the source.",
+      "ref": "capture",
+      "uses": {
+        "G": "Make different dates, names, units and formats comparable while keeping the originals."
+      }
+    },
+    {
+      "id": "G06",
+      "label": "Reliability",
+      "title": "Assess source reliability",
+      "outcome": "Judge freshness, authority and relevance for the question being asked.",
+      "state": "p",
+      "proof": "Source links exist. A link alone says little about authority or freshness.",
+      "test": "Distinguish a current primary source from several stale copies and explain why.",
+      "ref": "future",
+      "uses": {
+        "G": "Judge freshness, authority and relevance for the question being asked."
+      }
+    },
+    {
+      "id": "G07",
+      "label": "Corroborate",
+      "title": "Compare independent accounts",
+      "outcome": "Detect whether apparently independent accounts repeat the same origin. Pass disagreements to conflict handling.",
+      "state": "p",
+      "proof": "Decision conflicts were tested. Independent corroboration of source claims is still open.",
+      "test": "Recognize when three claims repeat one original source and surface a conflicting account.",
+      "ref": "probes",
+      "uses": {
+        "G": "Detect whether apparently independent accounts repeat the same origin. Pass disagreements to conflict handling."
+      }
+    },
+    {
+      "id": "G09",
+      "label": "Coverage",
+      "title": "Detect missing inputs",
+      "outcome": "Expose gaps in collection so an incomplete view cannot silently drive a decision.",
+      "state": "g",
+      "proof": "Omitting one side of a conflict made the surviving choice look current in probe P4.",
+      "test": "Withhold a dependent answer until every required input is present or the gap is explicit.",
+      "ref": "probes",
+      "uses": {
+        "G": "Expose gaps in collection so an incomplete view cannot silently drive a decision."
+      }
+    },
+    {
+      "id": "M05",
+      "label": "Decisions",
+      "title": "Manage approved decisions",
+      "outcome": "Distinguish suggestions from approved choices and respect replacements and expiry.",
+      "state": "r",
+      "proof": "A correction replaced 24 with 28. A proposal for 40 stayed unapproved. An expired choice stayed expired.",
+      "test": "Verify who can approve a change and apply the right decision at different dates.",
+      "ref": "bridge",
+      "uses": {
+        "M": "Distinguish suggestions from approved choices and respect replacements and expiry."
+      }
+    },
+    {
+      "id": "M08",
+      "label": "Corrections",
+      "title": "Correct and withdraw knowledge",
+      "outcome": "Carry corrections and withdrawals through answers, summaries, indexes and restored copies.",
+      "state": "g",
+      "proof": "One managed report removed withdrawn text. A separately worded summary survived a restore in probe P8.",
+      "test": "Withdraw one source and confirm that every dependent copy is removed or rebuilt without it.",
+      "ref": "probes",
+      "uses": {
+        "M": "Carry corrections and withdrawals through answers, summaries, indexes and restored copies."
+      }
+    },
+    {
+      "id": "M09",
+      "label": "Recovery",
+      "title": "Recover portable memory",
+      "outcome": "Recover the full history, permissions and pending decisions in an empty replacement environment.",
+      "state": "g",
+      "proof": "Copying only current rows lost five of 15 records. Flattening the archive revived an expired choice.",
+      "test": "Restore into an empty store and compare history, permissions, withdrawals and current answers. Check failure paths separately.",
+      "ref": "probes",
+      "uses": {
+        "M": "Recover the full history, permissions and pending decisions in an empty replacement environment."
+      }
+    },
+    {
+      "id": "D01",
+      "label": "Outcomes",
+      "title": "Define outcomes and acceptance",
+      "outcome": "Turn a request into an observable result with conditions for success and for stopping.",
+      "state": "p",
+      "proof": "People supplied acceptance criteria for existing examples. Independent interpretation of a new request remains untested.",
+      "test": "Use a new request to distinguish essential outcomes from assumptions and raise only consequential ambiguity.",
+      "ref": "factory",
+      "uses": {
+        "D": "Turn a request into an observable result with conditions for success and for stopping."
+      }
+    },
+    {
+      "id": "D02",
+      "label": "Work orders",
+      "title": "Define a work order",
+      "outcome": "Turn a trusted brief into a bounded job with allowed actions, expected output and a stopping point.",
+      "state": "r",
+      "proof": "A fresh worker received a reviewed brief. A later handoff regenerated the exact reviewed message.",
+      "test": "Reject a stale decision before work starts and pass only the inputs permitted for that job.",
+      "ref": "bridge",
+      "uses": {
+        "D": "Turn a trusted brief into a bounded job with allowed actions, expected output and a stopping point."
+      }
+    },
+    {
+      "id": "D03",
+      "label": "Design",
+      "title": "Design replaceable modules",
+      "outcome": "Separate responsibilities and define stable contracts so one part can change independently.",
+      "state": "r",
+      "proof": "An existing report interface read the 15-record interchange from a separate memory prototype.",
+      "test": "Replace a module independently and run the same contract tests without changing its consumers.",
+      "ref": "bridge",
+      "uses": {
+        "D": "Separate responsibilities and define stable contracts so one part can change independently."
+      }
+    },
+    {
+      "id": "D04",
+      "label": "Coordinate",
+      "title": "Coordinate independent work",
+      "outcome": "Route work, preserve attempts and resume independent projects with few interruptions.",
+      "state": "p",
+      "proof": "One supervised handoff was rehearsed. Multi-project operation through an interruption remains open.",
+      "test": "Pause one job for owner input, finish a second and resume the first without duplicate actions.",
+      "ref": "factory",
+      "uses": {
+        "D": "Route work, preserve attempts and resume independent projects with few interruptions."
+      }
+    },
+    {
+      "id": "D05",
+      "label": "Build",
+      "title": "Build and integrate changes",
+      "outcome": "Produce an inspectable change from an agreed brief and combine it with the existing system.",
+      "state": "r",
+      "proof": "A report filter was built from a reviewed brief and integrated after an independent check.",
+      "test": "Repeat delivery on a different module with the same quality checks and a reproducible handoff.",
+      "ref": "handoff",
+      "uses": {
+        "D": "Produce an inspectable change from an agreed brief and combine it with the existing system."
+      }
+    },
+    {
+      "id": "D07",
+      "label": "Release",
+      "title": "Release and roll back safely",
+      "outcome": "Deliver only an authorized revision and restore the previous working state if delivery fails.",
+      "state": "p",
+      "proof": "No release or rollback has been demonstrated.",
+      "test": "Rehearse a failed release, verify safe reversal and preserve decisions created in the meantime.",
+      "ref": "drafts",
+      "uses": {
+        "D": "Deliver only an authorized revision and restore the previous working state if delivery fails."
+      }
+    },
+    {
+      "id": "D08",
+      "label": "Repair",
+      "title": "Diagnose and repair faults",
+      "outcome": "Identify the cause of failures and verify a repair without disrupting unrelated work.",
+      "state": "r",
+      "proof": "A fictional pending decision exposed a stale dashboard summary. A targeted fix passed that example.",
+      "test": "Repeat a repair on a different module and show that the original failure stays fixed.",
+      "ref": "handoff",
+      "uses": {
+        "D": "Identify the cause of failures and verify a repair without disrupting unrelated work."
+      }
+    },
+    {
+      "id": "D09",
+      "label": "Tool swaps",
+      "title": "Resume across tool changes",
+      "outcome": "Switch coordinators or workers without losing the job history, approval limits or receipts.",
+      "state": "p",
+      "proof": "A written replacement scenario exists. Switching to a candidate and back has not run.",
+      "test": "Change coordinators and back with a correction and a pending action. Do not retry until its result is known.",
+      "ref": "factory",
+      "uses": {
+        "D": "Switch coordinators or workers without losing the job history, approval limits or receipts."
+      }
+    }
+  ],
   "publicView": true
 }
