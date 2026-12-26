@@ -12,4 +12,4 @@ const m=sheet.overview(net,design,portfolio);
 const html=sheet.render(m);
 fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
 fs.writeFileSync(path.join(__dirname,'dist','index.html'),html);
-console.log('Public architecture and progress built');
+console.log('Built the single ArchiMate 4 board');

@@ -1,6 +1,6 @@
 # Memory + Software Factory
 
-The read-only map fits the architecture on one page. Four transit lines show the architecture. Choose **ArchiMate 4** for model notation or **Transit map** for the rail diagram. **Save SVG** exports the current drawing.
+One read-only ArchiMate 4 board shows the four categories from the original sketch. **Save SVG** downloads the complete diagram. Desktop, tablet and phone layouts use the same labels. Older bookmarks open this board as well.
 
 | Row | ArchiMate 4 concept |
 | --- | --- |
@@ -9,16 +9,10 @@ The read-only map fits the architecture on one page. Four transit lines show the
 | Resources | Resource |
 | Projects | Work Package |
 
-The three areas share capabilities. Principles apply across the system. Each line groups its stops by type. Station order has no scheduling meaning. The Games stop is an interchange to seven titles. A pair of names separated by a slash denotes one title.
-
-The 14 project names and seven game labels in `src/portfolio.json` reproduce the approved list. Their presence implies no current activity or access.
-
-**Progress** summarizes the dated snapshot. A shared capability counts once in the total and in each applicable area. Rehearsals use fictional data. Live status requires separate acceptance.
+The colors distinguish categories. Position carries no dependency or scheduling meaning. The 14 project labels and seven game titles in `src/portfolio.json` are the approved public names. A pair of alternate names belongs to a single title. Listing a project carries no claim about current activity or approval.
 
 ## Build
 
-Run `node build.cjs` and `node verify.cjs` with Node.js 22 and Chrome. Set `CHROME_BIN` for a different Chromium executable. The new page uses `src/outline.cjs`. The earlier model remains available for source validation. The page includes only the selected labels and aggregate evidence. No integrations run in the browser.
-
-The Pages workflow publishes only the checked `dist/index.html` and compares the public response with that file. Keep private records, internal links and account data out of this repository. The checks compare the project and game labels against a fixed digest of the approved list.
+Run `node build.cjs` and `node verify.cjs` with Node.js 22 and Chrome. Set `CHROME_BIN` for a different Chromium executable. The page renders from `src/outline.cjs` without client-side scripts, external data or live connections. Verification checks the approved name list, the three responsive layouts and old bookmarks. GitHub Pages publishes the checked `dist/index.html` and compares the public response with that file.
 
 [ArchiMate 4 specification](https://publications.opengroup.org/c260)

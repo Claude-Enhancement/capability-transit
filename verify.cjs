@@ -30,7 +30,7 @@ assert.equal(portfolio.games.length,7);
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(portfolio)).digest('hex'),'00a600b407d4a2b6f741ecfcc96c2ac2914af517709142b6b31e84b089f73027');
 const expected=['Memory','Development & maintenance','Data gathering','Continuous evolution','Security','Test and verification','Modularity & composability','Infrastructure','Software tools','Dashboards','Pipelines','Finance','Law',...portfolio.projects,...portfolio.games];
 const views=body.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" class="(?:wide|mid|phone)"[\s\S]*?<\/svg>/g);
-assert.equal(views.length,6);
+assert.equal(views.length,3);
 for(const v of views){
  const items=[...v.matchAll(/<g data-id="([\w-]+)"[^>]*><title>.+? · (.*?)<\/title>/g)];
  assert.deepEqual(items.map(i=>i[2].replaceAll('&amp;','&')).sort(),expected.slice().sort());
@@ -41,16 +41,14 @@ for(const v of views){
 }
 assert(!/undefined|\bNaN\b|<iframe|<script\s+src=/i.test(body));
 const chrome=process.env.CHROME_BIN||'google-chrome';
-for(const hash of ['','architecture/09','notation','progress']){
+for(const hash of ['','map','architecture/09','notation','progress']){
  const url=pathToFileURL(path.resolve('dist/index.html')).href+'#'+hash;
  const dom=execFileSync(chrome,['--headless','--disable-gpu','--disable-dev-shm-usage','--no-sandbox','--no-first-run','--disable-background-networking','--virtual-time-budget=1200','--dump-dom',url],{encoding:'utf8',timeout:30000,maxBuffer:5000000,stdio:['ignore','pipe','pipe']});
- const content=dom.split('<script>')[0];
- const visible=id=>{const el=content.match(new RegExp('<[^>]* id="'+id+'"[^>]*>'));assert(el,id);return !el[0].includes('hidden')};
- assert.equal(visible('canvas'),hash!=='progress');
- assert.equal(visible('progressPage'),hash==='progress');
- assert.equal(visible('formal'),hash==='notation');
- assert.equal(visible('save'),hash!=='progress');
- if(hash!=='progress')assert(content.includes('href="data:image/svg+xml'));
- assert(content.includes('26 distinct capabilities')&&content.includes('8 are shared.'));
+ assert(dom.includes('<main id="canvas">'));
+ assert(!/<script|<nav|<button|progressPage|notationToggle|Transit map|#progress|#map|#notation/i.test(dom));
+ assert.equal((dom.match(/<main\b/g)||[]).length,1);
+ assert(dom.includes('download="Architecture-ArchiMate.svg"'));
+ assert(dom.includes('href="data:image/svg+xml'));
+ assert(dom.includes('14 projects')&&dom.includes('7 games'));
 }
-console.log('Public map, six layouts, aggregate evidence, offline controls and legacy bookmarks passed.');
+console.log('Single ArchiMate 4 board, approved labels, three screen layouts and old bookmarks passed.');
