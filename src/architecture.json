@@ -70,7 +70,7 @@
       "id": "store",
       "type": "ApplicationComponent",
       "name": "Decision store",
-      "description": "Maintains approval history, provenance, scope and withdrawals outside the worker. Publishes scoped context."
+      "description": "Holds permitted originals, the decision trail and withdrawals outside replaceable workers. Working knowledge has a separate status from owner choices."
     },
     {
       "id": "first",
@@ -118,7 +118,7 @@
       "id": "coordinator",
       "type": "Role",
       "name": "Work coordinator",
-      "description": "Chooses ready work within Development & maintenance. Holds dependent tasks on conflict, expiry or uncertain side effects."
+      "description": "Only the current coordinator may advance a task. A previous coordinator returning late may supply evidence but cannot restart the job. Continue independent work within its limits."
     },
     {
       "id": "builder",
@@ -136,19 +136,19 @@
       "id": "collect",
       "type": "Process",
       "name": "Record a claim",
-      "description": "Capture the permitted source, its version and a specific claim. A new claim can challenge a decision but cannot replace it."
+      "description": "Admit only permitted personal sources. Keep outside content separate from private context and tools that act. Preserve the original and its provenance under the applicable retention and consent limits."
     },
     {
       "id": "approve",
       "type": "Process",
-      "name": "Decide what to trust",
-      "description": "Review the claim and conflicting evidence. Record the decision, scope, authority and revision. If unresolved, keep the claim pending."
+      "name": "Approve a change",
+      "description": "Only the owner can add a checked proposal to the approved knowledge or protected rules. The owner can replace or withdraw it. An unanswered question stays open."
     },
     {
       "id": "assemble",
       "type": "Process",
       "name": "Prepare a current brief",
-      "description": "Read only effective approvals. Bind each brief to its sources, authorized purpose and revision. Check again before acting."
+      "description": "Separate owner choices from provisional findings. An approved decision can guide a task. A labelled suggestion may inform a draft within existing authority. Check scope, completeness and withdrawal again before use."
     },
     {
       "id": "pause",
@@ -160,7 +160,7 @@
       "id": "queue",
       "type": "Process",
       "name": "Prepare one question",
-      "description": "Combine repeated requests about the same issue into one question with the consequence of waiting."
+      "description": "Keep a single open question per unresolved cause. Include the impact and next permitted action. Use the agreed attention budget. Urgent protective action can stop work without waiting."
     },
     {
       "id": "route",
@@ -178,13 +178,13 @@
       "id": "verify",
       "type": "Process",
       "name": "Check the exact revision",
-      "description": "An independent check binds evidence to the exact inputs, acceptance criteria and output. A later revision needs a new check."
+      "description": "Check the precise revision against current decisions, expected sources and independent examples. Withhold a verdict if evidence is missing. A pass cannot authorize release."
     },
     {
       "id": "recover",
       "type": "Process",
       "name": "Reconcile the job",
-      "description": "Look up the last attempt using the same stable job key. Record an existing result or retry only after confirming the prior effect did not happen."
+      "description": "If a reply is lost, establish what happened before resuming. The former coordinator cannot advance the job. A one-time approval never permits a duplicate action. When uncertain, hold that action only."
     },
     {
       "id": "dispute",
@@ -207,20 +207,20 @@
     {
       "id": "claim",
       "type": "DataObject",
-      "name": "Source record",
-      "description": "A source identifier, collection time, revision and claim. This is evidence awaiting review."
+      "name": "Source and claim",
+      "description": "Permitted original material, its origin and time stay available for comparison. An observation can inform a suggestion. It never grants authority."
     },
     {
       "id": "decision",
       "type": "DataObject",
-      "name": "Decision history",
-      "description": "An append-only history of approvals, corrections and withdrawals. Each entry identifies the owner, project, purpose and supporting evidence."
+      "name": "Approved knowledge",
+      "description": "The owner’s current knowledge and decisions, including scope and source history. Old choices stay historical. Withdrawals and purge rules apply to all dependent copies."
     },
     {
       "id": "brief",
       "type": "DataObject",
       "name": "Scoped work brief",
-      "description": "A time-bound work order contains only what this task needs, with its decision revision and acceptance examples."
+      "description": "The work order identifies current decisions, permitted evidence, limits and the intended result. A provisional claim cannot overrule the owner. The checker has an independent basis for review."
     },
     {
       "id": "question",
@@ -232,7 +232,7 @@
       "id": "result",
       "type": "DataObject",
       "name": "Check record",
-      "description": "Revision, inputs, outcome and scope of the independent check. A pass never grants permission to release."
+      "description": "Evidence binds a specific output to its inputs and acceptance checks. A change to any of them makes the earlier verdict historical. A separate receipt is needed for delivery."
     },
     {
       "id": "ledger",
@@ -299,6 +299,90 @@
       "type": "Resource",
       "name": "Law",
       "description": "Legal expertise and terms used to assess permitted use."
+    },
+    {
+      "id": "learner",
+      "type": "ApplicationComponent",
+      "name": "Knowledge worker",
+      "description": "Interprets permitted sources in isolation. It cannot grant access, rewrite the canon or certify itself."
+    },
+    {
+      "id": "analyst",
+      "type": "Role",
+      "name": "Evidence analyst",
+      "description": "Separates observation from inference. Confidence is limited by the source and rises only on independent evidence."
+    },
+    {
+      "id": "interpret",
+      "type": "Process",
+      "name": "Form a hypothesis",
+      "description": "Compare a suggestion with its original and independent evidence. Keep uncertainty visible. Frequency of reuse never raises confidence."
+    },
+    {
+      "id": "working",
+      "type": "DataObject",
+      "name": "Working knowledge",
+      "description": "Provisional knowledge can inform a permitted task. It retains provenance and uncertainty. It never changes what the owner has approved."
+    },
+    {
+      "id": "refine",
+      "type": "Process",
+      "name": "Test a better method",
+      "description": "Require an independent comparison on a new case. Keep an earlier safe method. A reversible improvement within existing limits may be adopted after checks. Any change to protected tests or authority needs the owner."
+    },
+    {
+      "id": "methods",
+      "type": "DataObject",
+      "name": "Adaptable methods",
+      "description": "AI working rules may change after independent checks within existing limits. They cannot change permissions, the checks themselves, or protected rules."
+    },
+    {
+      "id": "protected",
+      "type": "DataObject",
+      "name": "Protected rules",
+      "description": "The second part of the canon, alongside approved knowledge. Only the owner can change permissions, protected checks and the conditions for release."
+    },
+    {
+      "id": "assistant",
+      "type": "ApplicationComponent",
+      "name": "Personal assistant",
+      "description": "Turns an owner question into a scoped request. It can report the current position when no builder or coordinator is available. It cannot widen its authority."
+    },
+    {
+      "id": "guide",
+      "type": "Role",
+      "name": "Project guide",
+      "description": "Returns what changed, what was checked, what is waiting and which action is permitted next. No new job is needed for a question."
+    },
+    {
+      "id": "recap",
+      "type": "Process",
+      "name": "Reconcile project state",
+      "description": "Recheck permission and sources on each read. Separate history, current choices and provisional findings. Report missing evidence without starting work. A checked draft needs a receipt before it can count as delivered."
+    },
+    {
+      "id": "record",
+      "type": "DataObject",
+      "name": "Project record",
+      "description": "A portable index to a project’s goal, scope, decisions, attempt, checked revision, cost, blocker and next allowed step. Reconcile against current sources before answering. This index cannot override withdrawals or issue approvals."
+    },
+    {
+      "id": "basis",
+      "type": "DataObject",
+      "name": "Independent criteria",
+      "description": "The reviewer can establish which sources, owner decisions and test cases should be present without relying on what the author chose to include. Missing coverage blocks acceptance."
+    },
+    {
+      "id": "authorize",
+      "type": "Process",
+      "name": "Approve an effect",
+      "description": "Only the owner may expand authority. Check the recipient, purpose and exact result. Publication, payment or a legal commitment requires a separate approval each time. Silence means wait."
+    },
+    {
+      "id": "permit",
+      "type": "DataObject",
+      "name": "Specific approval",
+      "description": "Authority for a named action under its current conditions. A new revision, recipient or scope needs a fresh check. Approval is separate from proof that the action occurred."
     }
   ],
   "relationships": [
@@ -689,6 +773,196 @@
       "source": "receipt",
       "type": "Association",
       "target": "D03"
+    },
+    {
+      "source": "learner",
+      "type": "Assignment",
+      "target": "analyst"
+    },
+    {
+      "source": "analyst",
+      "type": "Assignment",
+      "target": "interpret"
+    },
+    {
+      "source": "builder",
+      "type": "Assignment",
+      "target": "refine"
+    },
+    {
+      "source": "assistant",
+      "type": "Assignment",
+      "target": "guide"
+    },
+    {
+      "source": "guide",
+      "type": "Assignment",
+      "target": "recap"
+    },
+    {
+      "source": "decider",
+      "type": "Assignment",
+      "target": "authorize"
+    },
+    {
+      "source": "interpret",
+      "type": "Access",
+      "target": "claim",
+      "access": "Read"
+    },
+    {
+      "source": "interpret",
+      "type": "Access",
+      "target": "working",
+      "access": "Write"
+    },
+    {
+      "source": "refine",
+      "type": "Access",
+      "target": "result",
+      "access": "Read"
+    },
+    {
+      "source": "refine",
+      "type": "Access",
+      "target": "methods",
+      "access": "Write"
+    },
+    {
+      "source": "approve",
+      "type": "Access",
+      "target": "protected",
+      "access": "Write"
+    },
+    {
+      "source": "approve",
+      "type": "Access",
+      "target": "working",
+      "access": "Read"
+    },
+    {
+      "source": "approve",
+      "type": "Access",
+      "target": "methods",
+      "access": "Read"
+    },
+    {
+      "source": "assemble",
+      "type": "Access",
+      "target": "protected",
+      "access": "Read"
+    },
+    {
+      "source": "assemble",
+      "type": "Access",
+      "target": "working",
+      "access": "Read"
+    },
+    {
+      "source": "recap",
+      "type": "Access",
+      "target": "record",
+      "access": "Read"
+    },
+    {
+      "source": "verify",
+      "type": "Access",
+      "target": "basis",
+      "access": "Read"
+    },
+    {
+      "source": "authorize",
+      "type": "Access",
+      "target": "result",
+      "access": "Read"
+    },
+    {
+      "source": "authorize",
+      "type": "Access",
+      "target": "permit",
+      "access": "Write"
+    },
+    {
+      "source": "route",
+      "type": "Access",
+      "target": "record",
+      "access": "Read"
+    },
+    {
+      "source": "route",
+      "type": "Access",
+      "target": "permit",
+      "access": "Read"
+    },
+    {
+      "source": "working",
+      "type": "Association",
+      "target": "evolution"
+    },
+    {
+      "source": "methods",
+      "type": "Association",
+      "target": "evolution"
+    },
+    {
+      "source": "protected",
+      "type": "Association",
+      "target": "security"
+    },
+    {
+      "source": "basis",
+      "type": "Association",
+      "target": "independence"
+    },
+    {
+      "source": "record",
+      "type": "Association",
+      "target": "modular"
+    },
+    {
+      "source": "record",
+      "type": "Association",
+      "target": "ledger"
+    },
+    {
+      "source": "record",
+      "type": "Association",
+      "target": "result"
+    },
+    {
+      "source": "record",
+      "type": "Association",
+      "target": "decision"
+    },
+    {
+      "source": "record",
+      "type": "Association",
+      "target": "question"
+    },
+    {
+      "source": "recap",
+      "type": "Association",
+      "target": "S04"
+    },
+    {
+      "source": "interpret",
+      "type": "Association",
+      "target": "G04"
+    },
+    {
+      "source": "refine",
+      "type": "Association",
+      "target": "D08"
+    },
+    {
+      "source": "authorize",
+      "type": "Association",
+      "target": "D07"
+    },
+    {
+      "source": "context",
+      "type": "Serving",
+      "target": "recap"
     }
   ]
 }

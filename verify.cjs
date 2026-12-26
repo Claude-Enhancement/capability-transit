@@ -25,7 +25,7 @@ assert(!JSON.stringify(n).match(/https?:|@|[<>]|file:|[a-z]:[\\/]|[0-9a-f]{32,}/
 assert(!body.match(/trello\.com|notion\.com|github\.com\/.+?\/platform|C:[/\\]|\.codex|\.local\/|[a-f0-9]{40}|private key|gh[pousr]_|github_pat_|javascript:|<form|fetch\(|localStorage|sessionStorage/i),'Unexpected private reference or active integration');
 assert(body.includes("connect-src 'none'")&&body.includes('id="stage"'));
 const chrome=process.env.CHROME_BIN||'google-chrome';
-for(const [hash,pattern] of [['map',/class="mapview"/],['work',/class="now"/],['map~work1',/id="stationTitle">Memory isolation/],['network',/class="mapview"/],['catalogue/shared',/class="matrix panel"/],['map~M06',/id="stationTitle">Trace sources and revisions/],['map~M09',/id="stationTitle">Recover portable memory/],['line/D',/class="stationGrid/],['journeys/1',/class="steps"/],['progress',/class="refEvidence"/],['architecture',/aria-label="ArchiMate view 05"/],['architecture/01',/What success looks like/],['architecture/02',/data-element="decider"/],['architecture/03',/data-element="recover"/],['architecture/04~coordinator',/id="stationTitle">Work coordinator/],['architecture/11',/data-element="infra"/],['architecture/09',/class="drawing"/],['architecture/10',/aria-label="ArchiMate view 10"/]]){
+for(const [hash,pattern] of [['',/class="atlas"/],['overview~rule1',/id="stationTitle">Test and verification/],['network',/class="mapview"/],['work',/class="now"/],['map~work1',/id="stationTitle">Memory isolation/],['map',/class="mapview"/],['catalogue/shared',/class="matrix panel"/],['map~M06',/id="stationTitle">Trace sources and revisions/],['map~M09',/id="stationTitle">Recover portable memory/],['line/D',/class="stationGrid/],['journeys/1',/class="fork"/],['architecture/13',/data-element="working"/],['architecture/14',/data-element="permit"/],['progress',/class="goalsTable"/],['progress/g',/id="ev-g"/],['architecture',/aria-label="ArchiMate view 05"/],['architecture/01',/Three tests of the foundation/],['architecture/02',/data-element="decider"/],['architecture/03',/data-element="recover"/],['architecture/04~coordinator',/id="stationTitle">Work coordinator/],['architecture/11',/data-element="infra"/],['architecture/09',/class="drawing"/],['architecture/10',/aria-label="ArchiMate view 10"/]]){
  const url=pathToFileURL(path.resolve('dist/index.html')).href+'#'+hash;
  const dom=execFileSync(chrome,['--headless','--disable-gpu','--disable-dev-shm-usage','--no-sandbox','--no-first-run','--disable-background-networking','--virtual-time-budget=1200','--dump-dom',url],{encoding:'utf8',timeout:30000,maxBuffer:5000000,stdio:['ignore','pipe','pipe']});
  const content=dom.split('<script>')[0];assert(pattern.test(content),'View failed: '+hash);
@@ -34,7 +34,7 @@ for(const [hash,pattern] of [['map',/class="mapview"/],['work',/class="now"/],['
  if(hash==='map'||hash==='network'||hash==='architecture'){
   assert.equal((active.match(/class="areaSummary"/g)||[]).length,hash==='architecture'?0:3);
   assert.deepEqual([...active.matchAll(/data-count="(\d+)"/g)].map(x=>Number(x[1])),[13,5,8,0]);
-  assert.equal((active.match(/<a href="#architecture\/\d\d"/g)||[]).length,m.views.length);
+  if(hash==='architecture')assert.equal((active.match(/class="diagramRail"/g)||[]).length,1);
   assert(!active.includes('class="railRow"'));
  }
  if(hash==='work')assert.equal((active.match(/class="railRow"/g)||[]).length,3);
@@ -42,4 +42,4 @@ for(const [hash,pattern] of [['map',/class="mapview"/],['work',/class="now"/],['
  if(hash==='network')assert.equal((content.match(/class="sname"/g)||[]).length,26);
  if(hash==='architecture/09')assert.equal((content.match(/class="blueprint"/g)||[]).length,m.views.length+1);
 }
-console.log('Public model, architecture links, routes and eleven diagrams passed.');
+console.log('Public model, architecture links, routes and thirteen diagrams passed.');

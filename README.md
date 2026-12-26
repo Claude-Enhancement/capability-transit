@@ -1,48 +1,39 @@
 # Capability Transit
 
+A read-only view of **Memory + Software Factory**. The design asks whether trusted decisions and useful work can survive time away, corrections and a change of tools. The progress snapshot uses fictional rehearsals. It grants no access or release authority.
 
-The read-only dashboard opens on the architecture. Three lines represent functional areas. Each station shows the available evidence for one capability. Shared stations count once in the network total and once per participating area. Area totals overlap. Rehearsals use fictional data. A live result requires separate acceptance.
+| Start | Question | Open next |
+| --- | --- | --- |
+| `#overview` | What can the assistant learn and what stays under my control? | Select a principle to see how it could fail. |
+| `#network` | Where do the three areas share capabilities? | Pick a station for its evidence or compare the memberships. |
+| `#journeys/1` | What happens when one project has to wait? | Follow the draft, correction, replacement and trust scenarios. |
+| `#progress` | What would prove a useful outcome? | Expand any of the seven aims, then inspect the gaps in `#progress/g`. |
+| `#architecture/05` | What does the architecture say precisely? | Choose a purpose, structure or behavior diagram. |
 
-Select a station for its supporting check and remaining gap. **ArchiMate 4** opens the area diagram. Links on both the map and the diagram pages lead directly to every view. Each view counts the distinct capabilities shown there. Processes and services carry a capability ID only when the model gives that element one direct capability association. The evidence applies to that capability, with no inference about the whole process, module or project.
+The milestone in the header opens `#work`. It describes a smaller part of the work. Neither card completion nor a count of stations establishes that a journey works.
 
-**Progress** lists evidence by status. **M0** opens the narrower milestone snapshot and its next check. Neither the work list nor the number of completed cards determines capability status.
+## Reading the architecture
 
-## What to look for
+- **Purpose** groups the seven owner outcomes into three foundation tests in view 01.
+- **Structure** shows areas and their filters in 05–08, shared membership in 10, resources in 11 and replaceable modules in 04.
+- **Behavior** shows information flows in 09, a decision reaching a brief in 02, working knowledge and the canon in 13, owner authority in 14 and independent projects in 03. Diagram numbers are stable bookmarks.
 
-| View | Question |
-| --- | --- |
-| 01 · Goals | What would demonstrate trustworthy decisions, progress while away and freedom to change tools? |
-| 02 · Trust | Where does a claim become an approved decision? What happens on withdrawal? |
-| 03 · Overnight | Can one task wait safely while another reaches independent verification? |
-| 04 · Modules | Can a replacement coordinator resume without repeating an action? |
-| 05–08 · Areas | Which capabilities does each area use, and for what purpose? |
-| 09–10 · Flows and matrix | What travels between capabilities? Where is a capability shared? |
-| 11 · Resources | Which resources support these capabilities? |
+In the [ArchiMate 4 design](https://publications.opengroup.org/c260), each colored line represents a Grouping. The 26 capabilities have 38 area memberships through Aggregation. Data gathering uses 13, Memory 11 and Development & maintenance 14. Eight are shared, four across all three areas. Sharing a capability never grants another project access to its data. Flow relationships indicate transfers. The position of a station on the network is a layout choice.
 
-## Architecture
+Working knowledge may inform a brief. The canon holds approved knowledge and protected rules. Only the owner can change it, widen access or authorize release. Only one coordinator may advance a given assignment. Project records, permissions and checks stay independent of that choice. A check applies to a particular revision.
 
-The design follows the [ArchiMate 4 language](https://publications.opengroup.org/c260). Its common Role, Process, Service and Event concepts let people and interchangeable software participate in one design. Components represent possible implementations. No named technology is required. The colored lines are Groupings, each connected to its members by Aggregation. Flows show information transfers. Station order only arranges the map.
+A status mark describes the linked capability only. Dependencies below a diagram can extend beyond the elements it shows. Look at Progress for end-to-end tests, partial observations and remaining gaps. Live acceptance requires evidence in the intended environment.
 
-There are 26 distinct capabilities and 38 memberships. Data gathering uses 13, Memory uses 11 and Development & maintenance uses 14. Eight capabilities are shared, four across all three areas. Sharing a capability never grants another project access to its data.
+## Model and evidence
 
-The owner controls authority. A source adapter proposes a claim. Only a scoped owner decision can make it effective. The memory custodian prepares current context, the coordinator dispatches authorized work, and an independent checker checks the exact revision. Work history and permissions survive changes of coordinator. The two coordinator assignments are alternatives. Only one can dispatch a given job at a time.
+`src/architecture.json` holds the design. `src/network.json` holds memberships and dated evidence. `src/assessment.json` connects outcomes, principles, scenarios and missing checks to the same capability IDs. Keep `src/current.json` consistent with the reviewed milestone. Update observations and decision tests when the evidence changes. Check the geometry if a line changes length.
 
-## Updating the model
+`src/model.cjs` and `src/views.cjs` assemble the graph and its projections. `src/check.cjs` checks the modeled subset of relationships, membership consistency, coverage and role separation. The model download uses project JSON. These checks cover internal consistency and do not certify conformance or runtime behavior.
 
-Edit `src/current.json` together with the reviewed snapshot. Keep the date, milestone and number of open lines in sync. If the count changes, adapt the route geometry and check the new layout before publication. Keep private board details out of the public copy.
-
-- `src/architecture.json` holds the design elements and relationships. Element IDs are stable references.
-- `src/network.json` holds areas, the capability catalogue, uses, principles, journeys and the dated evidence snapshot. Each capability has one evidence record. The line orders must match the declared uses.
-- `src/model.cjs` assembles the graph. `src/views.cjs` defines the projections and diagram geometry. Every drawn connection resolves to a relationship. Select any modeled element to explore its other links.
-- **Model JSON** downloads the compiled graph, evidence and views. This is the project's own JSON format. It makes no claim to be an Open Group exchange file. Edit the sources above to regenerate the dashboard.
-- `src/check.cjs` checks the relationship subset used here, membership consistency, element coverage, permissions as modeled, verifier independence and alternative coordinators. These checks cover model consistency. They cannot establish runtime enforcement or full language conformance.
-
-The proposed architecture and observed progress are separate. A rehearsal uses fictional data. A gap records a failed or unresolved check. Live status requires acceptance in the intended environment. A dashboard release cannot change that status.
-
-Use only reviewed public data. Do not copy private source files, board URLs or account details into this repository.
+Public edition · 97 elements · 151 relationships · 13 diagrams. Use only reviewed public data. Keep private links, personal records and account details out of the sources.
 
 ## Build and deployment
 
-Run `node build.cjs` with Node.js 22 or newer and open `dist/index.html`. Run `node verify.cjs` with Google Chrome installed. Set `CHROME_BIN` if needed.
+Run `node build.cjs` with Node.js 22 or newer and open `dist/index.html`. Run `node verify.cjs` with Chrome installed. Set `CHROME_BIN` for a different Chromium executable.
 
-Pull requests build and run the checks. Changes on main run the same checks before deployment to GitHub Pages. The publish job copies the checked page to the `gh-pages` branch, requests a Pages build and compares the public response to the tested artifact. Only `dist/index.html` is published. No project integrations or credentials are required by the site.
+Pull requests build and run the checks. On main the publish job copies the checked page to the Pages branch, requests a build and compares the public response with the tested artifact. Only `dist/index.html` is published.

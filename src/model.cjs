@@ -34,7 +34,7 @@ module.exports=function model(data,design) {
  const evidence=capabilities.map(c=>({capability:c.id,state:c.state,observation:c.proof,acceptance:c.test,source:data.refs[c.ref][0]}));
  const scope='Public design';
  const result={format:'Capability Transit project JSON',language:'ArchiMate',version:'4',specification:'The Open Group C260',scope,
-  status:'Proposed target architecture',elements,relationships,
+  status:'Proposed target architecture',elements,relationships,assessment:require('./assessment.json'),
   snapshot:{date:data.snapshot,states:data.states,evidence}};
  result.views=require('./views.cjs')(data,result);
  for(const v of result.views){

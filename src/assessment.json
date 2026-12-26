@@ -1,0 +1,321 @@
+{
+  "outcomes": [
+    {
+      "title": "Find the original",
+      "aim": "Keep permitted material in a form you can search and restore.",
+      "seen": "A fictional import reconciled 31 rows into 19 distinct texts.",
+      "missing": "A partial import can lose a conflict. An older copy can restore something that expired.",
+      "test": "On a fresh system, find the original wording, its source and every permitted correction. Mark missing material as unknown.",
+      "ids": [
+        "G03",
+        "S04",
+        "G09",
+        "M09"
+      ],
+      "view": "02"
+    },
+    {
+      "title": "Learn without guessing",
+      "aim": "Use working knowledge while keeping its source, limits and uncertainty visible.",
+      "seen": "Six fictional pages yielded three suggestions. None became an approval.",
+      "missing": "The assistant has yet to beat plain search on new questions with misleading evidence.",
+      "test": "Give it a repeated false claim and an independent contradiction. Reuse must never increase confidence by itself.",
+      "ids": [
+        "G04",
+        "G06",
+        "G07",
+        "S02"
+      ],
+      "view": "13"
+    },
+    {
+      "title": "Remember my choices",
+      "aim": "Carry the latest approved decision into a new session without asking for the story again.",
+      "seen": "A correction from 24 to 28 replaced the old choice. A proposed 40 stayed separate.",
+      "missing": "A reader answered from a supplied digest. Selecting a complete current record without help is still open.",
+      "test": "Correct one decision, remove a required source and reopen the project. State the uncertainty before using the decision.",
+      "ids": [
+        "M05",
+        "S06",
+        "S07",
+        "S03",
+        "G09"
+      ],
+      "view": "02"
+    },
+    {
+      "title": "Keep projects moving",
+      "aim": "Continue independent work and ask only questions that change what can happen next.",
+      "seen": "A reviewed work order reached a fresh worker in a supervised exercise.",
+      "missing": "No uninterrupted two-project run has demonstrated a useful return with fewer interruptions.",
+      "test": "Block one project overnight. Return one question and an independently checked draft for the other. Measure how much you had to repeat.",
+      "ids": [
+        "D04",
+        "D02",
+        "S01",
+        "S08",
+        "S03"
+      ],
+      "view": "03"
+    },
+    {
+      "title": "Learn from corrections",
+      "aim": "Reduce repeated mistakes without letting a new method change protected rules.",
+      "seen": "A controlled failure exposed a stale summary. A targeted fix handled that example.",
+      "missing": "A separate summary survived withdrawal and restore. There is no measure of recurrence yet.",
+      "test": "Repeat the task with a different example and an unaffected control. Reject any improvement that loosens a rule.",
+      "ids": [
+        "M08",
+        "D08",
+        "S08",
+        "S05"
+      ],
+      "view": "13"
+    },
+    {
+      "title": "Maintain the software",
+      "aim": "Build, check and repair useful modules while keeping the ability to replace their tools.",
+      "seen": "An independently checked report change and a separate reader exercised parts of the design.",
+      "missing": "Replacing a coordinator mid-job, returning to it and rolling back safely remain unproved.",
+      "test": "Lose a reply, switch coordinators, reconcile the work and switch back. Advance a single confirmed result.",
+      "ids": [
+        "D03",
+        "D05",
+        "D07",
+        "D09",
+        "S03"
+      ],
+      "view": "04"
+    },
+    {
+      "title": "Keep control of my data",
+      "aim": "Use only permitted data for the agreed purpose. Keep authority outside the worker.",
+      "seen": "Scoping the same subject to its project resolved one fictional collision.",
+      "missing": "Ordinary isolation, withdrawal across copies and revocation during work still need evidence.",
+      "test": "Revoke one source while work is under way. Restore an older copy. No derived answer may expose it, and unrelated work must remain usable.",
+      "ids": [
+        "S01",
+        "S02",
+        "M08",
+        "M09"
+      ],
+      "view": "14"
+    }
+  ],
+  "principles": [
+    {
+      "id": "security",
+      "name": "Security",
+      "question": "Can a permission outlive its purpose?",
+      "rule": "The owner controls access, protected rules and release. Separate outside content, private knowledge and actions. Stop affected work when permission changes.",
+      "case": "A source is withdrawn while a draft is open. An old backup still contains a paraphrase.",
+      "check": "The draft, search results and restored summaries must all respect the withdrawal. A different project can continue.",
+      "finding": "A paraphrase survived a fictional restore.",
+      "ids": [
+        "S01",
+        "M08",
+        "M09"
+      ],
+      "view": "14"
+    },
+    {
+      "id": "independence",
+      "name": "Test and verification",
+      "question": "Could two reviewers be wrong together?",
+      "rule": "A checker needs the expected inputs and acceptance criteria independently of the author. A verdict applies only to the exact revision.",
+      "case": "Both reviewers receive the same partial brief. Neither sees a conflicting decision.",
+      "check": "Detect the missing source or withhold the verdict. A later draft cannot inherit the earlier pass.",
+      "finding": "An omitted conflict appeared settled in a rehearsal.",
+      "ids": [
+        "G09",
+        "S03",
+        "S08"
+      ],
+      "view": "02"
+    },
+    {
+      "id": "modular",
+      "name": "Modularity and composability",
+      "question": "Can a new tool take over safely?",
+      "rule": "Decisions, project state, evidence and authority stay portable. A coordinator can organize work. It cannot grant permissions or accept its own output.",
+      "case": "A replacement takes over after a lost reply. The earlier coordinator returns late with another result.",
+      "check": "Only the current attempt can advance. Keep both records and never repeat an uncertain effect. Switching back must preserve meaning and limits.",
+      "finding": "An isolated interchange worked. The full switch has not run.",
+      "ids": [
+        "D03",
+        "D04",
+        "D09",
+        "M09"
+      ],
+      "view": "04"
+    },
+    {
+      "id": "evolution",
+      "name": "Continuous evolution",
+      "question": "Does the correction work on a new case?",
+      "rule": "Keep failed examples. Improve a method within existing limits, then test on a new case. Changes to protected rules require owner approval.",
+      "case": "A shortcut fixes yesterday’s example by ignoring a conflict or by loosening a check.",
+      "check": "Pass a changed example and an unaffected control. Keep the prior safe method available. Never promote a rule because the assistant used it often.",
+      "finding": "One targeted repair passed. A lasting reduction in mistakes has not been measured.",
+      "ids": [
+        "D08",
+        "M08",
+        "S08"
+      ],
+      "view": "13"
+    }
+  ],
+  "journeys": [
+    {
+      "view": "02",
+      "before": "A source changes",
+      "after": "A scoped brief",
+      "block": "The latest source is missing or contradicts an approved decision.",
+      "continue": "Keep the claim provisional. Check unaffected material and ask only about a change that matters.",
+      "ids": [
+        "G09",
+        "S01",
+        "S03"
+      ],
+      "owner": "Approve a replacement only if your choice needs to change."
+    },
+    {
+      "view": "03",
+      "before": "One project waits",
+      "after": "One checked draft",
+      "block": "A disputed decision affects the first project.",
+      "continue": "The second project has independent authority. Its author and checker can finish a draft.",
+      "ids": [
+        "G09",
+        "S01",
+        "D04",
+        "S03"
+      ],
+      "owner": "Receive one question for the disputed choice. A checked draft does not grant release."
+    },
+    {
+      "view": "04",
+      "before": "A reply is lost",
+      "after": "One confirmed result",
+      "block": "A new coordinator cannot yet establish whether the original action happened.",
+      "continue": "Reconcile existing work first. Let unrelated tasks proceed within their own authority.",
+      "ids": [
+        "S01",
+        "S03",
+        "D09",
+        "M09"
+      ],
+      "owner": "Routine recovery stays within the approved limits. A change to a protected tool or permission needs approval."
+    },
+    {
+      "view": "13",
+      "before": "A source is withdrawn",
+      "after": "A clean recovery",
+      "block": "An old summary still depends on a withdrawn note.",
+      "continue": "Exclude dependent copies until rebuilt. Keep unrelated evidence available.",
+      "ids": [
+        "S01",
+        "M08",
+        "M09"
+      ],
+      "owner": "Do not repeat a withdrawal. The same restriction follows every controlled copy."
+    }
+  ],
+  "checks": {
+    "13": [
+      "S02",
+      "G06",
+      "M08"
+    ],
+    "14": [
+      "G09",
+      "S01",
+      "S03"
+    ],
+    "01": [
+      "S01",
+      "S03",
+      "G09",
+      "M08",
+      "M09"
+    ],
+    "02": [
+      "G09",
+      "S01",
+      "S03"
+    ],
+    "03": [
+      "G09",
+      "S01",
+      "S03"
+    ],
+    "04": [
+      "M09",
+      "S01",
+      "S03",
+      "D09"
+    ],
+    "09": [
+      "G09",
+      "M08",
+      "S03"
+    ]
+  },
+  "catalog": [
+    {
+      "title": "Purpose",
+      "views": [
+        [
+          "01",
+          "Foundation goals"
+        ]
+      ]
+    },
+    {
+      "title": "Structure",
+      "views": [
+        [
+          "05",
+          "Areas and capabilities"
+        ],
+        [
+          "10",
+          "Shared membership"
+        ],
+        [
+          "11",
+          "Resources"
+        ],
+        [
+          "04",
+          "Replaceable modules"
+        ]
+      ]
+    },
+    {
+      "title": "Behavior",
+      "views": [
+        [
+          "09",
+          "Information flows"
+        ],
+        [
+          "02",
+          "Decision to brief"
+        ],
+        [
+          "13",
+          "Learning and canon"
+        ],
+        [
+          "14",
+          "Owner authority"
+        ],
+        [
+          "03",
+          "Independent work"
+        ]
+      ]
+    }
+  ]
+}

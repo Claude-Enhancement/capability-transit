@@ -36,7 +36,7 @@ module.exports=function diagrams(data,model){
   });
  };
  const legend=(v,caption)=>note(v,caption,45,880,1510,57,17,'key');
- let v=diagram('01','What success looks like','Trace a capability through its acceptance condition to the outcome you want. The conditions below are proposed tests.');
+ let v=diagram('01','Three tests of the foundation','Trace a capability through its acceptance condition to the outcome you want. The conditions below are proposed tests.');
  v.short='Goals';
  ['Capability','Condition','Outcome','Owner goal'].forEach((name,i)=>note(v,name,xy(i),163,320,36,19,'section'));
  across(v,['M05','fresh','current','trust'],214,null,'Withdraw a source, restore an older backup and request a brief. The withdrawn decision stays out, with its history still available.');
@@ -45,7 +45,7 @@ module.exports=function diagrams(data,model){
  note(v,'Principles across all three areas',45,733,1500,35,19,'section');
  ['evolution','security','independence','modular'].forEach((id,i)=>piece(v,id,xy(i),779,320,85));
  legend(v,'Solid lines associate related concepts. A dashed line with an open triangle points from an outcome to the goal it realizes.');
- v=diagram('02','From evidence to a trusted brief','An observation can challenge a decision. Only the owner can authorize a replacement. Each use checks current authority.');
+ v=diagram('02','From evidence to a trusted brief','This path covers a proposal that would change an owner decision. Provisional knowledge can remain useful without promotion.');
  v.short='Trust';
  across(v,['reader','collector','collect','claim'],219,'01    Data gathering','Record what changed, where it came from and which version was observed. Keep the claim pending.');
  across(v,['owner','decider','approve','decision'],445,'02    Owner authority','Read the source record. Preserve the earlier decision when issuing a correction or withdrawal.');
@@ -68,7 +68,7 @@ module.exports=function diagrams(data,model){
  piece(v,'result',xy(3),671);
  connect(v,'verify','result',[[1450,547],[1450,671]]);
  legend(v,'Solid triangles show what triggers the next step. Dotted arrows show a write or a two-way read and write. The two projects share no work records.');
- v=diagram('04','Replace a coordinator without losing work','The platform owns its authority, decisions and receipts. One coordinator at a time may dispatch a given job. Author and verifier stay independent.');
+ v=diagram('04','Replace a coordinator without losing work','Decisions, checks and receipts stay with the owner. A replacement takes over one job at a time. A late reply cannot reopen it.');
  v.short='Modules';
  across(v,['first','coordinator','route','dispatch'],206,'01    Alternative implementations of the same role');
  piece(v,'second',xy(0),332,320,90);
@@ -78,7 +78,7 @@ module.exports=function diagrams(data,model){
  across(v,['worker','builder','build','draft'],490,'02    Software Factory','The coordinator delegates an authorized work order. The worker produces an inspectable candidate revision.');
  across(v,['checker','verifier','verify','checks'],689,'03    Independent verification','The checker binds its result to that exact revision. The author cannot sign off its own output.');
  legend(v,'Read left to right. A participant takes a role that performs a process. The dashed arrow points to the service the process realizes.');
- v=diagram('05','Capability groups','Each dashed box is an area. Hollow diamonds show membership. Matching IDs refer to one capability, even when it appears in several areas.');
+ v=diagram('05','Capability groups','A hollow diamond connects an area to its capabilities. A repeated ID has one evidence record across all three areas.');
  for(const [i,a] of areas.entries()){
    const x=41+i*514;
    box(v,a.ref,a.id,a.name,x,158,488,61,true);
@@ -100,7 +100,7 @@ module.exports=function diagrams(data,model){
     edge(v,a.ref,id,[[62,219],[62,y+21],[88,y+21]])
    }
  }
- v=diagram('09','Information flows','These proposed flows describe what moves between capabilities. A shared capability can participate on either side of a handoff.');
+ v=diagram('09','Information flows','Read each row as a separate transfer. Source material, open questions, work briefs and test results carry different authority.');
  for(let [i,[s,t,label,desc]] of links.entries()){
   let y=182+187*i;
   box(v,s,s[0],find(s).title,58,y,498,85,false,'from-'+i);
@@ -131,5 +131,17 @@ module.exports=function diagrams(data,model){
  });
  [0,2].forEach(i=>{note(v,'Resource',xy(i),169,320,38,19,'section');note(v,'Capability',xy(i+1),169,320,38,19,'section')});
  legend(v,'The solid line with a dot and an arrow shows assignment. Select a capability to see its evidence across areas.');
+ v=diagram('13','Working knowledge and the canon','The assistant can learn within its limits. Only the owner promotes a checked change into the canon.');
+ v.short='Learning';
+ across(v,['learner','analyst','interpret','working'],219,'01    Learn from permitted evidence','Keep the original. Record the source, uncertainty and counterevidence. Repetition alone cannot make an inference more trustworthy.');
+ across(v,['worker','builder','refine','methods'],445,'02    Improve a method','Check a correction on a new case. The method can change within its existing limits. Keep an earlier working method available.');
+ across(v,['owner','decider','approve','protected'],671,'03    Change a protected rule','The canon contains owner-approved knowledge and protected rules. A suggestion can be useful before approval without changing either.');
+ legend(v,'A worker cannot rewrite the checks that judge it. The decision path in the trusted brief view covers approval of knowledge.');
+ v=diagram('14','Answer, verify and authorize','Three different questions require three different records. An answer or a successful check cannot grant permission.');
+ v.short='Authority';
+ across(v,['assistant','guide','recap','record'],219,'01    Where were we?','Read the current project record. Report the last confirmed result, uncertainty and next permitted step even when the coordinator is unavailable.');
+ across(v,['checker','verifier','verify','basis'],445,'02    Has this revision passed?','Compare the exact result with independent criteria. Check which sources should be present. Withhold verification if coverage is unknown.');
+ across(v,['owner','decider','authorize','permit'],671,'03    May this action happen?','Only the owner can widen access. Publication, payment and legal commitments need approval for each action. Delivery still needs a receipt.');
+ legend(v,'Dotted arrows point from a record to its reader, or from a writer to the record it produces. No question automatically starts a job.');
  return pages
 };

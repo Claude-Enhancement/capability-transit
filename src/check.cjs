@@ -8,8 +8,8 @@ module.exports=function checkModel(m,n){
  assert.equal(of('Grouping').length,3);assert.equal(of('Capability').length,26);
  assert.deepEqual(of('Grouping').map(e=>e.name),n.areas.map(a=>a.name));
  assert.equal(rels('Aggregation').length,38);assert.equal(of('Resource').length,6);
- assert.equal(of('Principle').length,4);assert.equal(m.elements.length,83);
- assert.equal(m.views.length,11);
+ assert.equal(of('Principle').length,4);assert.equal(m.elements.length,97);
+ assert.equal(m.views.length,13);
  assert.equal(new Set(m.views.map(v=>v.key)).size,m.views.length);
  const valid={
   Aggregation:['Grouping Capability'],Flow:['Capability Capability'],
@@ -50,4 +50,22 @@ module.exports=function checkModel(m,n){
  for(const e of of('Process'))assert.equal(from('Assignment',e.id).length,1);
  for(const e of of('Service'))assert.equal(from('Realization',e.id).length,1);
  for(const e of of('Goal'))assert.equal(from('Realization',e.id).length,1);
+ const assessment=m.assessment;
+ assert.equal(assessment.outcomes.length,7);
+ assert.deepEqual(assessment.principles.map(p=>p.id).sort(),of('Principle').map(e=>e.id).sort());
+ assert.equal(assessment.journeys.length,n.journeys.length);
+ const overview=assessment.catalog.flatMap(g=>g.views.map(pair=>pair[0]));
+ const areaViews=['06','07','08'];
+ assert.deepEqual(overview.concat(areaViews).sort(),m.views.map(v=>v.key).sort());
+ for(const e of [...assessment.outcomes,...assessment.principles,...assessment.journeys]){
+  assert(overview.includes(e.view));
+  assert(e.ids.length>1&&e.ids.every(id=>at(id)==='Capability'));
+ }
+ for(const [key,ids] of Object.entries(assessment.checks)){assert(overview.includes(key));assert(ids.every(id=>at(id)==='Capability'))}
+ const writers=id=>rels('Access').filter(r=>r.target===id&&r.access.includes('Write')).map(r=>r.source);
+ assert.deepEqual(writers('protected'),['approve']);assert.deepEqual(writers('permit'),['authorize']);
+ assert.deepEqual(writers('working'),['interpret']);assert.deepEqual(writers('methods'),['refine']);
+ assert.deepEqual(from('Assignment','authorize'),['decider']);assert.deepEqual(from('Assignment','recap'),['guide']);
+ assert.deepEqual(from('Access','basis'),['verify']);assert.deepEqual(from('Serving','recap'),['context']);
+ assert(!rels('Triggering').some(r=>r.source==='recap'||r.target==='authorize'));
 };
