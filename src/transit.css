@@ -148,3 +148,133 @@ a.matrow:hover{background:#1b3047}.mathead{background:#1b2a40;color:#d4e4f8;font
 @media(max-width:510px){.top .openRef svg:first-child{display:none}.top nav .openRef{font-size:12.5px;gap:2px}.asof{flex-basis:100%}.nowTitle{gap:9px}.top .brand{font-size:16px}.railName{font-size:17px}}
 @media(max-width:380px){.top .openRef svg{display:none}.top nav .openRef{font-size:11.5px}.top .brand svg{width:25px}.top .brand{font-size:15px}.railMap{padding:18px 16px}.railRow{padding-left:34px}.railName{font-size:16px}.railCheck{font-size:13px}.nowNext{padding:16px}.nowNext b{font-size:16px}}
 @media print{body.onMap .paper{display:none!important}body.onMap main#stage{display:block!important}body.onMap{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Architecture and evidence share one status key. */
+body .top.wrap{min-height:70px;gap:12px;padding:8px 0;flex-wrap:nowrap}
+.top.wrap #nav{display:flex;order:0;gap:3px;flex:0 1 auto}
+.top.wrap #nav a{font-size:14px;gap:7px;flex:0 1 auto;padding:9px 13px;white-space:nowrap;flex-direction:row}
+#milestoneLink,.overviewTitle,.stampDate,.totals,.tally,.overviewKey,.areaHead,.overviewViews,.archTitle,.viewIntro,.linkedCaps,.linkedCaps a{display:flex;align-items:center}
+#milestoneLink{color:#ffd593;font-size:13px;font-weight:600;gap:7px;border-radius:20px;padding:8px 12px;border:1px solid #665036;background:#2c231e;white-space:nowrap}
+#milestoneLink:hover,#milestoneLink[data-selected]{background:#483421}
+.overviewTitle,.viewIntro{justify-content:space-between;margin:21px 0 17px;gap:15px}
+.overviewTitle h1,.viewIntro h1{font-size:clamp(26px,2.1vw,34px);letter-spacing:-.035em}
+.overviewTitle p,.viewIntro p{font-size:14px;margin-top:4px}
+.stampDate{gap:7px;color:var(--muted);font-size:13px}
+.areaStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#101b2c}
+.areaSummary{display:grid;grid-template-columns:auto 1fr;gap:13px;padding:18px 22px}
+.areaSummary+.areaSummary{border-left:1px solid var(--border)}
+.areaHead{justify-content:space-between;gap:6px;color:#f3f6fe;letter-spacing:-.015em;font-size:17px}
+.areaHead svg{color:var(--route)}
+.areaSummary .bar{margin:11px 0 7px;gap:4px}
+.areaSummary .bar i{height:6px}
+.areaProof{font-size:13px;color:#bdcce0;display:flex;flex-wrap:wrap;gap:1px 14px}
+.areaSummary:hover,.tally:hover,.linkedCaps a:hover{background:#1b2b40;color:white}
+.areaSummary:focus-visible{outline-offset:-3px}
+.overviewKey{background:#0d1726;gap:18px;border-block:1px solid var(--border);padding:10px 22px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.overviewKey>.key{gap:6px;color:#c5d6e8}
+.overviewKey>span{margin-left:auto}
+.totals{gap:14px;flex-wrap:wrap}
+.tally{font-size:14px;gap:7px;color:#becfe3;font-weight:500;white-space:nowrap;padding:4px 6px;border-radius:6px}
+.tally strong{color:var(--ink);font-weight:700}
+.overviewViews{gap:22px;border-top:1px solid #243345;padding:12px 0 18px;margin-top:16px}
+.archTitle,.viewProof b{gap:9px;font-weight:660;font-size:15px;white-space:nowrap;color:var(--ink)}
+.archTitle svg{color:var(--M)}
+.diagrams{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.diagrams>div{display:grid;grid-template-columns:145px repeat(6,minmax(0,1fr));gap:4px;align-items:center}
+.diagrams b{color:#9bb3cd;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:650}
+.diagrams a{min-height:34px;padding:6px 7px;justify-content:center;text-align:center;font-size:14px;font-weight:550;color:#d0ddee;border-radius:7px;line-height:1.2}
+.diagrams a:hover,.diagrams a[aria-current]{background:#1d3448;color:#75efcf}
+.diagrams a[aria-current]{box-shadow:inset 0 -2px 0 var(--M);border-color:#28465c}
+.viewMenu{padding:10px 0;border-bottom:1px solid var(--border)}
+.viewIntro .export{flex-wrap:nowrap;white-space:nowrap}
+.viewIntro .footLink{font-size:13px}
+.sheet{border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.sheet .drawing{border-radius:0;background:#101c2c;margin:0}
+.sheet .overviewKey{border-top:0}
+.sheet .blueprint{min-width:1100px}
+.sheet a:focus-visible .shape,.sheet a:hover .shape{stroke-width:3}
+.linkedCaps{gap:7px;flex-wrap:wrap;margin:15px 0 25px;color:var(--muted);font-size:14px}
+.linkedCaps a{gap:7px;border:1px solid var(--border);padding:7px 10px;border-radius:7px;color:#d8e6f4}
+.viewFrame{padding-bottom:25px}
+.phoneNet{display:none}
+@media(min-width:1200px){.overview .wrap,.viewFrame{max-width:1370px}.dashboardMap .mapview{max-height:460px}}
+@media(max-width:1210px){
+ .top.wrap #nav a{padding:9px 8px;gap:5px;font-size:13px}
+ .top .brand{font-size:18px}
+ .areaSummary{padding:14px;gap:9px}.areaHead{font-size:15px}.areaProof{font-size:12px;gap:2px 9px}
+ .diagrams>div{grid-template-columns:135px repeat(6,minmax(0,1fr))}
+ .diagrams a{font-size:13px;padding:5px 2px}
+ .overviewViews{gap:12px}.archTitle{font-size:14px}
+ .totals{gap:6px}.tally{font-size:13px}
+}
+@media(max-width:1100px){
+ .top.wrap #nav a svg{display:none}
+ .overviewViews{display:block}.archTitle{margin-bottom:10px}
+ .areaProof{gap:0 7px;font-size:11.5px}
+ .overviewKey{gap:10px}
+}
+@media(max-width:980px){
+ body .top.wrap{flex-wrap:wrap;gap:9px;padding-block:12px 8px}
+ .top.wrap #nav{flex:1 0 100%;order:3;justify-content:space-between;gap:4px}
+ .top.wrap #nav a{flex:auto;justify-content:center;font-size:14px}
+ .areaSummary{display:block;padding:13px 10px;position:relative}
+ .areaSummary .badge{position:absolute;top:13px;left:10px;width:21px;height:21px;font-size:12px}
+ .areaHead{padding-left:28px;min-height:23px}
+ .areaHead svg{display:none}
+ .areaProof{font-size:12px}
+ .totals{gap:5px}
+ .overviewKey{padding:8px 12px;gap:5px}
+ .overviewKey>span{font-size:12px}
+ .viewIntro{flex-wrap:wrap}
+ .diagrams>div{grid-template-columns:125px repeat(6,minmax(0,1fr))}
+ .diagrams b{font-size:11px}
+ .phoneNet{display:block}.dashboardMap .mapview{display:none}
+ .phoneNet h3{padding:10px 16px;font-size:14px;background:#17283e;letter-spacing:0}
+ .phoneNet .mobileStation{display:flex;gap:12px;align-items:center;padding:0 15px;min-height:45px;border-bottom:1px solid #1e2d41;font-size:14px}
+ .phoneNet .mobileStation .state{margin-left:auto}
+ .phoneRails{display:flex;flex:0 0 52px;align-self:stretch;justify-content:space-around;gap:6px}
+ .phoneRails i{background:var(--rte);width:3px;position:relative;opacity:.25}
+ .phoneRails .port{opacity:1}.phoneRails .port:before{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;border:3px solid var(--rte);background:#101a29}
+}
+@media(max-width:760px){
+ body .top.wrap{gap:5px}.top .brand{font-size:16px}
+ #milestoneLink{font-size:11px;gap:5px;padding:6px 8px}
+ .top.wrap #nav a{padding:8px 3px;font-size:12.5px}
+ .overviewTitle,.viewIntro{margin:14px 0;flex-wrap:wrap;gap:5px}
+ .overviewTitle h1,.viewIntro h1{font-size:24px}
+ .stampDate{font-size:12px}.overviewTitle p{margin:3px 0}
+ .areaStats{display:block}
+ .areaSummary{padding:10px 15px 10px 49px}
+ .areaSummary .badge{top:12px;left:13px;width:25px;height:25px;font-size:14px}
+ .areaSummary+.areaSummary{border-left:0;border-top:1px solid var(--border)}
+ .areaHead{padding-left:0;font-size:15px}.areaHead svg{display:block}
+ .areaSummary .bar{margin:6px 0}.areaProof{font-size:12.5px;gap:1px 12px}
+ .overviewKey{gap:5px 10px;justify-content:space-between}
+ .overviewKey>span{margin:0}.overviewKey .key{font-size:12px}
+ .totals{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:3px 6px}
+ .tally{padding:4px 2px;font-size:13px}
+ .diagrams>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .diagrams>div>b{grid-column:1/-1;margin:7px 0 2px}
+ .diagrams a{background:#111e30;font-size:12px;min-height:38px}
+ .sheet .overviewKey .totals{order:3}
+ .viewIntro .export{margin-top:5px}
+ .viewIntro .footLink{min-height:34px;padding:6px 9px;font-size:12px}
+ .viewFrame .drawing{touch-action:pan-x pan-y}
+ .phoneNet .mobileStation{gap:8px}.phoneNet .state .symbol{display:block}
+}
+@media(max-width:525px){
+ .top.wrap #nav a{padding:8px 1px;gap:0;font-size:11px}
+ .top.wrap #nav{gap:1px}
+ #milestoneLink svg{display:none}
+ .overviewTitle h1{font-size:23px}
+ .overviewKey>.key{gap:4px}
+ .phoneNet .mobileStation{font-size:13px}
+ .phoneNet .mobileStation .state{font-size:11.5px}
+}
+@media(max-width:375px){
+ .top.wrap #nav a{font-size:10px}.top .brand{font-size:14px}#milestoneLink{font-size:10px;padding:6px}
+ .overviewTitle h1{font-size:21px}.areaProof{font-size:11px;gap:1px 7px}
+ .diagrams a{font-size:11px}.phoneNet .mobileStation{padding:0 9px;font-size:12px}
+ .phoneNet .mobileStation .state{font-size:11px}
+ .phoneRails{flex-basis:40px}
+}

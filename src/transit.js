@@ -64,10 +64,36 @@ function graphic(){
  ${textAt(821,178,'ALL THREE AREAS',14,'#c4d6eb',700,'middle','mapcap')}</a>
  ${tracks}${stops}</svg>`;
 }
+const diagramGroups=[
+ ['Capabilities',[['05','Areas'],['06','Data gathering'],['07','Memory'],['08','Development'],['09','Flows'],['10','Matrix']]],
+ ['Operating model',[['01','Goals'],['02','Trust'],['03','Overnight work'],['04','Modules'],['11','Resources'],['12','Projects']]]
+];
+function diagramNav(key){
+ return `<nav class="diagrams" aria-label="ArchiMate 4 diagrams">${diagramGroups.map(([group,items])=>`<div><b>${group}</b>${items.filter(([id])=>pages.some(v=>v.key===id)).map(([id,name])=>`<a href="#architecture/${id}"${selected(id===key)} title="${pages.find(v=>v.key===id).name}">${name}</a>`).join('')}</div>`).join('')}</nav>`
+}
+const labels={r:'Rehearsed',g:'Known gaps',p:'Proposed',l:'Live'};
+function tally(list){
+ return allKeys.map(k=>`<a class="tally" href="#progress/${k}" data-state="${k}" data-count="${count(k,list)}" title="${states[k][1]}">${mark(k)} <strong>${count(k,list)}</strong> ${k==='g'&&count(k,list)===1?'Known gap':labels[k]}</a>`).join('')
+}
+function areaSummary(a){
+ const list=a.stations;
+ return `<a class="areaSummary" href="#line/${a.id}" data-area="${a.id}" style="--route:var(--${a.id})">
+  ${badge(a.id)}<div><div class="areaHead"><b>${a.name}</b>${ic('next',16)}</div>
+  <div class="bar" aria-hidden="true">${allKeys.flatMap(k=>list.filter(s=>s.state===k).map(s=>`<i class="${k}" style="--st:var(--${k})"></i>`)).join('')}</div>
+  <div class="areaProof"><span>${count('r',list)} of ${list.length} rehearsed</span><span>${count('g',list)} gaps</span><span>${count('p',list)} proposed</span>${count('l',list)?`<span>${count('l',list)} live</span>`:''}</div></div></a>`
+}
 function mobile(){
- return `<div class="compactList"><div class="mobShared"><div class="pair"><b>Shared stations</b>${sharedLink()}</div>
- ${shared.map(s=>`<a class="mobileStation" href="${target(s.id)}" style="--route:var(--S)"><span class="stepDot">${mark(s.state)}</span><b>${s.label}</b>${memberships(s)}${ic('next',15)}</a>`).join('')}</div>
- ${areas.map(a=>`<details class="mobileLine" style="--route:${a.color}" open><summary>${badge(a.id)} ${a.name} ${ic('next',16)}</summary><small>Specific to this area</small>${a.stations.filter(s=>!multi(s)).map(s=>`<a class="mobileStation" href="${target(s.id)}"><span class="stepDot">${mark(s.state)}</span><b>${s.label}</b>${status(s.state)}${ic('next',16)}</a>`).join('')}<a class="mini" href="#line/${a.id}">All ${a.stations.length} on this line ${ic('next',15)}</a></details>`).join('')}</div>`
+ const groups=[['All three areas',shared.filter(s=>used(s).length===3)],['Two areas',shared.filter(s=>used(s).length===2)],...areas.map(a=>[a.name,a.stations.filter(s=>!multi(s))])];
+ return `<div class="phoneNet">${groups.map(([name,list])=>`<section><h3>${name}</h3>${list.map(s=>`<a class="mobileStation" href="${target(s.id)}"><span class="phoneRails" aria-hidden="true">${areas.map(a=>`<i class="${s.uses[a.id]?'port':''}" style="--rte:var(--${a.id})"></i>`).join('')}</span><b>${s.label}</b>${status(s.state)}${ic('next',14)}</a>`).join('')}</section>`).join('')}</div>`
+}
+function network(){
+ return `<div class="overviewTitle"><div><h1>Memory + Software Factory</h1><p>${areas.length} areas &nbsp; · &nbsp; ${stations.length} capabilities &nbsp; · &nbsp; ${sharedLink()}</p></div><div class="stampDate">${ic('eye',16)} Read only &nbsp; · &nbsp; ${date}</div></div>
+ <div class="network dashboardMap">
+  <div class="areaStats">${areas.map(areaSummary).join('')}</div>
+  <div class="overviewKey"><div class="totals">${tally(stations)}</div><span>Rehearsals use fictional data</span><a class="key" href="${target('guide')}">${ic('guide',16)} Map guide</a></div>
+  ${graphic()}${mobile()}
+ </div>
+ <div class="overviewViews"><a class="archTitle" href="#architecture/05">${ic('architecture',20)} ArchiMate 4</a>${diagramNav()}</div>`;
 }
 function catalogue(filter){
  const sets={all:stations,shared, 'all-three':shared.filter(s=>used(s).length===3),specific:stations.filter(s=>!multi(s))};
@@ -101,11 +127,6 @@ function currentWork(){
   </div>
  </section>`
 }
-function network(){
- return heading('Capability map','3 areas &nbsp; / &nbsp; '+stations.length+' distinct capabilities &nbsp; / &nbsp; '+sharedLink(),routes())+`<div class="network">${graphic()}${mobile()}
- <div class="legend">${allKeys.map(k=>`<a href="#progress/${k}">${mark(k)}<span><strong>${count(k)}</strong> ${k==='g'?'Known gaps':states[k][0]}</span></a>`).join('')}<span class="hint">Multi-dot stations serve several areas</span><a class="key" href="${target('guide')}">${ic('guide',17)} Map guide</a></div></div>
-`;
-}
 function line(a){
  return `<div class="crumb"><a class="back" href="#network">${ic('back',15)} Network</a> / Line ${a.id}</div>`+heading(`<span class="lineTop">${badge(a.id)} ${a.name}</span>`,a.goal,routes(a.id))+`<div class="network"><div class="transitStrip" style="--route:${a.color}">${a.stations.map(s=>`<a href="${target(s.id)}"><span class="mark">${mark(s.state)}</span>${s.label}</a>`).join('')}</div><div class="lineDesc"><div><b>${a.stations.length} capabilities &nbsp; · &nbsp; ${a.stations.filter(multi).length} shared</b><p>${a.detail}</p></div><a class="mini" href="#architecture/0${6+areas.indexOf(a)}">ArchiMate view ${ic('next',14)}</a></div></div><div class="stationGrid group">${a.stations.map(s=>`<a href="${target(s.id)}"><div class="pair">${tag(s.id)}${status(s.state)}</div><h3>${s.title}</h3><p>${s.uses[a.id]}</p>${multi(s)?'<div class="inline also">'+memberships(s)+' Shared capability</div>':''}</a>`).join('')}</div>`;
 }
@@ -129,18 +150,45 @@ function progress(k){
 const pages=net.model.views,concepts=new Map(net.model.elements.map(e=>[e.id,e])),relations=new Map(net.model.relationships.map(r=>[r.id,r]));
 const kindName=t=>t.replace(/([a-z])([A-Z])/g,'$1 $2');
 const modelURL=URL.createObjectURL(new Blob([JSON.stringify(net.model,null,2)+'\n'],{type:'application/json'}));
+// A mark always describes a capability. A service or a process can point to it.
+function linkedStation(id){
+ if(get(id))return get(id);
+ if(!['Process','Service'].includes(concepts.get(id)?.type))return;
+ const links=net.model.relationships.filter(r=>r.type==='Association'&&r.source===id&&get(r.target));
+ if(links.length===1)return get(links[0].target)
+}
+function coverage(v){
+ const ids=new Set(v.nodes.map(n=>linkedStation(n.id)?.id));
+ return stations.filter(s=>ids.has(s.id))
+}
+function proofDot(s,x,y){
+ if(!s)return '';
+ const ink={r:'#116297',g:'#bb371e',p:'#596777',l:'#007047'}[s.state];
+ return `<g class="proofDot" data-proof="${s.id}" data-state="${s.state}" transform="translate(${x} ${y})" aria-label="${s.id} · ${states[s.state][0]}">
+ <title>${s.id} · ${s.title} · ${states[s.state][0]}</title>
+ <circle r="9" stroke="${ink}" stroke-width="2.3" fill="#ffffff" stroke-dasharray="${s.state==='p'?'4 3':'none'}"/>
+ ${s.state==='r'?`<circle r="4" fill="${ink}"/>`:s.state==='p'?'':textAt(0,5,s.state==='g'?'!':'✓',15,ink,800)}</g>`
+}
+const darkInks={
+ '#38536a':'#a3b8cd','#30495d':'#a3b8cd','#fcfdff':'#101c2c','#324d63':'#ccdaea','#3a5972':'#b9d1ea','#ecf1f8':'#192b40','#354f68':'#c1d5e9',
+ '#694fac':'#c2aaff','#f1ebff':'#282443','#82531d':'#ffc270','#fff3d8':'#342a21','#7a4e09':'#f7c278','#fff3cd':'#342a21','#036953':'#50ddc2','#e2f8f2':'#103532','#225888':'#89caff','#e6f3ff':'#142e45','#8e4457':'#f4a8ba','#fcecf0':'#3d2939',
+ '#8c4a00':'#ffc174','#fff1d8':'#342a21','#006856':'#4bddbf','#ddf9f1':'#103532','#5640a6':'#bfabff','#eee9ff':'#262341','#425d7e':'#a4bfdc','#e8eff8':'#1a2e47','#112944':'#edf4ff','#122c43':'#f0f5ff',
+ '#116297':'#8bcaff','#bb371e':'#ff9282','#596777':'#b7c8dc','#007047':'#57e6a3','#ffffff':'#0c1726'
+};
 function drawConcept(n){
  const {x,y,w,h,type,id}=n,e=concepts.get(id),b=x+w,z=y+h;
  const [ink,fill]=({Motivation:['#694fac','#f1ebff'],Strategy:['#82531d','#fff3d8'],Business:['#7a4e09','#fff3cd'],Common:['#036953','#e2f8f2'],Application:['#225888','#e6f3ff']})[e.domain];
  const goal=e.domain==='Motivation',rounded=['Capability','Process','Event','Service'].includes(type),r=type==='Service'?h/2:rounded?16:2;
  const shape=goal?`<path d="M${x+12} ${y}H${b-12}l12 12V${z-12}l-12 12H${x+12}l-12 -12V${y+12}z"/>`:type==='Event'?`<path d="M${x} ${y}H${b-27}q54 ${h/2} 0 ${h}H${x}q36 -${h/2} 0 -${h}Z"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
  const inset=type==='Service'?37:type==='Event'?33:19;
- const head=type==='Capability'?id+'   /   CAPABILITY':kindName(type).toUpperCase();
+ const linked=linkedStation(id);const head=type==='Capability'?id+'   /   CAPABILITY':kindName(type).toUpperCase();
  const art={Process:'M1 7h12V2l9 9-9 9v-5H1Z',ApplicationComponent:'M5 6V1h16v20H5v-5M5 10v2M1 6h9v4H1zM1 13h9v4H1z',Capability:'M1 15h7V8h7V2h6v19H1zM8 15v6m7-13v13M8 15h7',Goal:'M12 2a10 10 0 1 1-1 0ZM12 7a5 5 0 1 1-1 0ZM12 12l10-10',DataObject:'M2 3h19v17H2zM2 8h19',BusinessActor:'M11 1a4 4 0 1 1-.2 0M11 9v6l-7 7M11 15l7 7M3 11h16',Role:'M6 4h11a5 8 0 0 1 0 16H6a5 8 0 0 1 0-16a5 8 0 0 1 0 16',Service:'M9 5h6a7 7 0 0 1 0 14H9a7 7 0 0 1 0-14Z',Principle:'M2 7h18L11 1Z M5 10v8M11 10v8M17 10v8M2 21h18',Requirement:'M1 5h20v13H1Z',Outcome:'M4 22V2h16l-4 5 4 5H4',Resource:'M2 4h19v16H2ZM5 8h13M5 12h13M5 16h13',Event:'M1 5h15a6 7 0 0 1 0 14H1Q8 12 1 5Z'};
  const lines=[''];for(let word of e.name.split(' ')){const last=lines.length-1,val=(lines[last]+' '+word).trim();if(val.length>Math.floor((w-2*inset)/11.5)&&lines[last])lines.push(word);else lines[last]=val}
  const titleY=y+(lines.length===1?h/2+21:h/2+8);
  return `<a class="entity" href="${target(id)}" aria-label="${kindName(type)} · ${e.name}" data-element="${id}"><title>${e.description.replaceAll('&','&amp;')}</title><g class="shape" stroke="${ink}" stroke-width="1.85" fill="${fill}">${shape}</g>
   ${textAt(x+inset,y+26,head,14,ink,740,'start','typeLabel')}
+  ${linked?proofDot(linked,x+(type==='Capability'?202:142),y+20):''}
+  ${linked&&type!=='Capability'?textAt(x+159,y+25,linked.id,15,ink,700,'start'):''}
   <path d="${art[type]}" transform="translate(${b-24-inset} ${y+11}) scale(.87)" fill="none" stroke="${ink}" stroke-width="1.9" stroke-linejoin="round"/>
   ${lines.map((l,i)=>textAt(x+inset,titleY+i*24,l,21,'#122c43',650,'start','entityName')).join('')}</a>`;
 }
@@ -155,14 +203,14 @@ function drawLink(e){
  return `<g stroke="#38536a" fill="#38536a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><title>${rel.type} ${rel.access||''}</title><polyline points="${p.map(pt=>pt.join(',')).join(' ')}" fill="none" stroke-dasharray="${dash}"/>${start}${end}</g>`
 }
 
-function printPage(v){
+function printPage(v,screen=false){
  const txt=(x,y,s,size=18,c='#192f45',w=500,anchor='start')=>textAt(x,y,s,size,c,w,anchor);
  const palette={G:['#8c4a00','#fff1d8'],M:['#006856','#ddf9f1'],D:['#5640a6','#eee9ff'],S:['#425d7e','#e8eff8']};
  const nodes=v.nodes.map(n=>{
   if(n.concept)return drawConcept(n);
   const [ink,fill]=palette[n.line],y=n.y+n.h/2+6;
   return `<a href="${n.top?'#line/'+n.line:target(n.id)}" aria-label="${n.name}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.top?0:9}" stroke="${ink}" stroke-width="1.8" fill="${fill}" ${n.top?'stroke-dasharray="9 5"':''}/>
-   ${n.top?'':txt(n.x+14,y,n.id,16,ink,700)}${txt(n.x+(n.top?20:61),y,n.name,n.top?22:17.5,'#112944',650)}
+   ${n.top?'':proofDot(get(n.id),n.x+20,y-6)+txt(n.x+38,y,n.id,16,ink,700)}${txt(n.x+(n.top?20:83),y,n.name,n.top?22:17.5,'#112944',650)}
    ${n.top?`<rect x="${n.x+n.w-39}" y="${n.y+n.h/2-9}" width="23" height="18" stroke="${ink}" stroke-width="2" fill="none" stroke-dasharray="4 2"/>`:`<path d="M2 14h6V8h6V2h6v18H2zM8 14v6m6-12v12M8 14h12M14 8h6" transform="translate(${n.x+n.w-33} ${n.y+n.h/2-11})" stroke="${ink}" stroke-width="1.7" fill="none"/>`}</a>`
  }).join('');
  const diamonds=new Set(),edge=v.edges.map(e=>{if(!["Aggregation","Flow"].includes(e.kind))return drawLink(e);let [x,y]=e.points[0],[u,z]=e.points.at(-1),flow=e.kind==='Flow',seen=diamonds.has(e.s);diamonds.add(e.s);
@@ -175,16 +223,32 @@ function printPage(v){
    if(n.kind==='cell'&&n.line)return `<circle cx="${mx}" cy="${my}" r="16" stroke="${palette[n.line][0]}" stroke-width="1.6" fill="${palette[n.line][1]}"/>${txt(mx,my+5.5,n.text,16,palette[n.line][0],700,'middle')}`;
    return txt(n.kind==='text'?n.x:mx,my+6,n.text,n.size,'#324d63',n.size>18?650:450,n.kind==='text'?'start':'middle');
  }
+ const figure=edge+nodes+v.notes.map(annotate).join('');
+ if(screen){
+  const dark=figure.replace(/#[\da-f]{6}/g,c=>darkInks[c]||c);
+  const end=Math.max(...v.nodes.concat(v.notes).map(n=>n.y+n.h));
+  return `<svg class="blueprint" viewBox="0 136 1600 ${end-108}" role="group" aria-label="ArchiMate view ${v.key}">${dark}</svg>`;
+ }
+ const list=coverage(v);
  return `<svg class="blueprint" viewBox="0 0 1600 1000" role="group" aria-label="ArchiMate view ${v.key}"><rect width="1600" height="1000" fill="#fcfdff"/>
  ${txt(45,40,'ARCHIMATE 4     /     PROPOSED ARCHITECTURE',16,'#3f5b75',700)}${txt(1550,40,'VIEW   '+v.key,17,'#3f5b75',700,'end')}
  ${txt(44,91,v.name,41,'#152c44',700)}${txt(45,130,v.desc,20,'#344e67',450)}
- ${edge}${nodes}${v.notes.map(annotate).join('')}
- ${txt(46,976,'Personal AI platform   /   Capability Transit',16,'#4c637b')}${txt(1550,976,'Target architecture',16,'#4c637b',500,'end')}</svg>`;
+ ${figure}
+ ${list.length?txt(46,976,list.length+' distinct capabilities',16,'#4c637b')+allKeys.map((k,i)=>proofDot({id:'',title:labels[k],state:k},320+i*200,970)+txt(338+i*200,976,count(k,list)+' '+(k==='g'&&count(k,list)===1?'known gap':labels[k].toLowerCase()),16,'#4c637b')).join(''):txt(46,976,'Project examples',16,'#4c637b')}${txt(1550,976,'Evidence   /   '+date,16,'#4c637b',500,'end')}</svg>`;
 }
 function arch(v){
- const i=pages.indexOf(v),prev=pages[i-1],next=pages[i+1];
- return `<div class="archBar"><div>${prev?`<a href="#architecture/${prev.key}" aria-label="Previous view">${ic('back')}</a>`:''}<span>ArchiMate 4 &nbsp; · &nbsp; ${i+1} / ${pages.length}</span>${next?`<a href="#architecture/${next.key}" aria-label="Next view">${ic('next')}</a>`:''}</div>
- <div><a href="${modelURL}" download="ArchiMate-4.json">${ic('download',16)} Model JSON</a><button id="printbutton">Print all views</button></div></div><div class="drawing" tabindex="0" aria-label="Scrollable diagram">${printPage(v)}</div>`
+ const list=coverage(v);
+ const related=['02','03','04'].includes(v.key);
+ return `<section class="viewFrame">
+ <div class="viewMenu">${diagramNav(v.key)}</div>
+ <div class="viewIntro"><div><h1>${v.name}</h1><p>${v.desc}</p></div>
+ <div class="export"><a class="footLink" href="${modelURL}" download="ArchiMate-4.json">${ic('download',16)} Model JSON</a><button class="footLink" id="printbutton">Print all views</button></div></div>
+ <div class="sheet">
+ ${list.length?`<div class="overviewKey viewProof"><b>${list.length} ${related?'linked ':''}capabilities</b><div class="totals">${tally(list)}</div><span>${date}</span></div>`:''}
+ <div class="drawing" tabindex="0" aria-label="Scrollable diagram">${printPage(v,true)}</div>
+ </div>
+ ${related?`<div class="linkedCaps"><b>Capability evidence</b>${list.map(s=>`<a href="${target(s.id)}">${mark(s.state)} ${s.id} · ${s.label}</a>`).join('')}</div>`:''}
+ </section>`
 }
 function connected(id){
  const list=net.model.relationships.filter(r=>r.type!=='Aggregation'&&r.type!=='Flow'&&(r.source===id||r.target===id));
@@ -239,31 +303,26 @@ if(!modal.open)lastFocus=document.activeElement;
 function closeDetail(){history.replaceState(null,'','#'+view);modal.close();lastFocus?.focus?.({preventScroll:true})}
 modal.addEventListener('cancel',e=>{e.preventDefault();closeDetail()});
 modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeDetail()}};
-function refNav(path){
- const items=[['network','Capability network'],['catalogue/all','Catalogue'],['journeys/0','Journeys'],['progress','Evidence'],...pages.map(v=>['architecture/'+v.key,v.key+' · '+v.name])];
- if(path.startsWith('line/'))items.unshift([path,area(path.split('/')[1]).name]);
- const active=items.find(r=>r[0]===path)||items.find(r=>r[0].split('/')[0]===path.split('/')[0]);
- return `<a href="#map" class="returnNow">${ic('back',15)} Current work</a>
- <select aria-label="Design reference" id="refSelect">${items.map(([id,label])=>`<option value="${id}"${active?.[0]===id?' selected':''}>${label}</option>`).join('')}</select>`
-}
 function render(){
  let [path,id]=location.hash.slice(1).split('~'),[tab,part]=path.split('/');
- if(tab==='map'&&id&&!/^work[0-2]$/.test(id))tab='network';
- if(!['network','catalogue','line','journeys','progress','architecture'].includes(tab)||tab==='line'&&!areas.some(a=>a.id===part)||tab==='architecture'&&!pages.some(p=>p.key===part))tab='map';
- if(tab==='map'||tab==='network')path=tab;else if(tab==='catalogue')path='catalogue/'+(['all','shared','all-three','specific'].includes(part)?part:'all');else if(tab==='line')path='line/'+part;else if(tab==='architecture')path=tab+'/'+part;else if(tab==='journeys')path=tab+'/'+(/^[0-3]$/.test(part)?part:0);else path='progress'+(allKeys.includes(part)?'/'+part:'');
+ if(tab==='map'&&/^work[0-2]$/.test(id))tab='work';
+ if(!['network','catalogue','line','journeys','progress','architecture','work'].includes(tab)||tab==='line'&&!areas.some(a=>a.id===part))tab='network';
+ if(tab==='network'||tab==='work')path=tab;else if(tab==='catalogue')path='catalogue/'+(['all','shared','all-three','specific'].includes(part)?part:'all');else if(tab==='line')path='line/'+part;else if(tab==='architecture')path=tab+'/'+(pages.some(p=>p.key===part)?part:'05');else if(tab==='journeys')path=tab+'/'+(/^[0-3]$/.test(part)?part:0);else path='progress'+(allKeys.includes(part)?'/'+part:'');
  if(modal.open&&(!id||view!==path))modal.close();
  if(path!==view){view=path;
-  const tabs={map:'Current work',network:'Network',line:'Area',catalogue:'Catalogue',journeys:'Journeys',progress:'Evidence',architecture:'ArchiMate 4'};
-  const home=tab==='map';
-  document.body.classList.toggle('onMap',home);
-  $('nav').innerHTML=home?`<a class="openRef" href="#network">${ic('architecture')} Design reference ${ic('next',14)}</a>`:refNav(path);
-  if($('refSelect'))$('refSelect').onchange=e=>{location.hash=e.target.value};
-  stage.innerHTML=home?currentWork():tab==='network'?network():tab==='catalogue'?catalogue(path.split('/')[1]):tab==='line'?line(area(part)):tab==='journeys'?trips(+path.slice(-1)):tab==='progress'?progress(part):arch(pages.find(v=>v.key===part));
+  const tabs={network:'Network',architecture:'ArchiMate 4',catalogue:'Catalogue',journeys:'Journeys',progress:'Progress'};
+  const key=tab==='line'?'network':tab;
+  document.body.classList.toggle('onMap',tab==='work');
+  document.body.classList.toggle('overview',tab==='network');
+  $('nav').innerHTML=Object.entries(tabs).map(([k,name])=>`<a href="#${k}"${selected(key===k)}>${ic(k==='network'?'map':k)}${name}</a>`).join('');
+  $('milestoneLink').innerHTML=`${ic('lock',15)} ${board.phase} <span>·</span> Private use on hold ${ic('next',13)}`;
+  $('milestoneLink').toggleAttribute('data-selected',tab==='work');
+  stage.innerHTML=tab==='work'?currentWork():tab==='network'?network():tab==='catalogue'?catalogue(path.split('/')[1]):tab==='line'?line(area(part)):tab==='journeys'?trips(+path.slice(-1)):tab==='progress'?progress(part):arch(pages.find(v=>v.key===path.slice(-2)));
   if($('printbutton'))$('printbutton').onclick=()=>window.print();
-  document.title=tabs[tab]+' · Capability Transit';window.scrollTo(0,0);
+  document.title=(tabs[key]||'Current milestone')+' · Capability Transit';window.scrollTo(0,0);
   if(tab==='progress'&&allKeys.includes(part))$('ev-'+part).scrollIntoView({block:'start'});
  }
  if(id)inspect(Object.hasOwn(net.aliases,id)?net.aliases[id]:id);
 }
-view='architecture/01';$('print').innerHTML=pages.map(printPage).join('');view='';
+view='architecture/01';$('print').innerHTML=pages.map(v=>printPage(v)).join('');view='';
 window.addEventListener('hashchange',render);render();

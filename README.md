@@ -1,9 +1,11 @@
 # Capability Transit
 
 
-The read-only landing map shows the open milestone, the three items in progress, what remains to be verified and the next check. Select a line for its details. This is a dated snapshot of the work list. It does not report running processes.
+The read-only dashboard opens on the architecture. Three lines represent functional areas. Each station shows the available evidence for one capability. Shared stations count once in the network total and once per participating area. Area totals overlap. Rehearsals use fictional data. A live result requires separate acceptance.
 
-**Design reference** opens the full network. Use the selector for the catalogue, evidence, scenarios or individual ArchiMate views. **Current work** takes you back to the snapshot.
+Select a station for its supporting check and remaining gap. **ArchiMate 4** opens the area diagram. Links on both the map and the diagram pages lead directly to every view. Each view counts the distinct capabilities shown there. Processes and services carry a capability ID only when the model gives that element one direct capability association. The evidence applies to that capability, with no inference about the whole process, module or project.
+
+**Progress** lists evidence by status. **M0** opens the narrower milestone snapshot and its next check. Neither the work list nor the number of completed cards determines capability status.
 
 ## What to look for
 
