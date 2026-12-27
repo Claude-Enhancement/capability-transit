@@ -9,7 +9,7 @@ One read-only ArchiMate 4 board shows the four categories from the original sket
 | Resources | Resource |
 | Projects | Work Package |
 
-**Canon** groups owner-approved knowledge and protected rules within **Memory**. Only its name appears on the board.
+**Memory** contains the **Canon** grouping. Inside it, the two rectangles with a line across the top are Data Objects named **Approved knowledge** and **Protected rules**. The board shows their names only.
 
 The colors distinguish categories. Position carries no dependency or scheduling meaning. The 14 project labels and seven game titles in `src/portfolio.json` are the approved public names. A pair of alternate names belongs to a single title. Listing a project carries no claim about current activity or approval.
 

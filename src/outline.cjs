@@ -1,7 +1,7 @@
 'use strict';
 // A single visual inventory. Rows are categories, never a sequence or a dependency.
 const kinds=['Grouping','Principle','Resource','WorkPackage'];
-const terms=['Grouping','Principle','Resource','Work package'];
+const terms={Grouping:'Grouping',Principle:'Principle',Resource:'Resource',WorkPackage:'Work package',DataObject:'Data object'};
 const labels=['Areas','Principles','Resources','Projects'];
 const ink='#edf5ff',bg='#0b1626',muted='#a9bfd5';
 const palette=['#66c5ff','#37deaf','#b29bff','#ffb54d','#ffd587'];
@@ -34,18 +34,22 @@ function overview(net,design,portfolio){
  elements.push(...games);
  const canon={id:'canon',type:'Grouping',name:'Canon',detailIds:['decision','protected']};
  if(!canon.detailIds.every(id=>from(id).type==='DataObject'))throw Error('Check the approved knowledge and protected rules in the source model');
- elements.push(canon);
+ elements.push(canon,...canon.detailIds.map(id=>{
+  const {name,type}=from(id);
+  return {id,name,type}
+ }));
  const relationships=games.map(g=>({type:'Aggregation',source:'project5',target:g.id}));
  relationships.push({type:'Aggregation',source:'memory',target:canon.id});
+ for(const target of canon.detailIds)relationships.push({type:'Aggregation',source:canon.id,target});
  const measures=group=>{const set=net.capabilities.filter(c=>!group||Object.hasOwn(c.uses,group.id));return {name:group?group.name:'All areas',counts:['r','g','p','l'].map(k=>set.filter(c=>c.state===k).length),total:set.length}};
  const progress={date:net.snapshot,shared:net.capabilities.filter(c=>Object.keys(c.uses).length>1).length,groups:[...groups.map(measures),measures()]};
- if(new Set(elements.map(e=>e.id)).size!==35||progress.groups.some(g=>g.counts.reduce((a,b)=>a+b)!==g.total))throw Error('Check outline');
+ if(new Set(elements.map(e=>e.id)).size!==37||progress.groups.some(g=>g.counts.reduce((a,b)=>a+b)!==g.total))throw Error('Check outline');
  return {language:'ArchiMate',version:'4',name:head,view:'Inventory',rows,elements,relationships,progress}
 }
 
 function diagram(m,layout='wide',exporting=false){
  const phone=layout==='phone',mid=layout==='mid';
- const W=phone?380:mid?960:1360,H=phone?1890:mid?850:720;
+ const W=phone?380:mid?960:1360,H=phone?1950:mid?850:720;
  const label='ArchiMate 4',key='model'+layout;
  const by=id=>m.elements.find(e=>e.id===id);
  const project=n=>'project'+n;
@@ -64,41 +68,56 @@ function diagram(m,layout='wide',exporting=false){
   return textBreaks[id]||s
  };
  const names=labels;
- const open=id=>`<g data-id="${id}"><title>${terms[kinds.indexOf(by(id).type)]} · ${xml(by(id).name)}</title>`;
+ const open=id=>`<g data-id="${id}"><title>${terms[by(id).type]} · ${xml(by(id).name)}</title>`;
  const circle=(x,y,r,fill,stroke=fill,sw=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
  const title=(i,y)=>{
   const c=palette[i],x=phone?22:mid?23:33,r=phone?15:mid?16:21;
-  return `<g data-row="${names[i]}">${circle(x,y,r,c)}${txt(x,y+(mid||phone?4.6:5.5),'0'+(i+1),mid||phone?13:16,bg,750)}${txt(x+r+(phone?10:mid?9:13),y+(mid||phone?6:8),names[i],phone?19:mid?17:23,ink,660,'start')}${txt(phone?362:x+r+(mid?9:13),phone?y+5:y+(mid?25:32),terms[i],mid||phone?13:15,muted,470,phone?'end':'start')}</g>`
+  return `<g data-row="${names[i]}">${circle(x,y,r,c)}${txt(x,y+(mid||phone?4.6:5.5),'0'+(i+1),mid||phone?13:16,bg,750)}${txt(x+r+(phone?10:mid?9:13),y+(mid||phone?6:8),names[i],phone?19:mid?17:23,ink,660,'start')}${txt(phone?362:x+r+(mid?9:13),phone?y+5:y+(mid?25:32),terms[kinds[i]],mid||phone?13:15,muted,470,phone?'end':'start')}</g>`
  };
- const canon=m.relationships.find(r=>r.source==='memory'&&r.type==='Aggregation'&&r.target==='canon');
+ const children=id=>m.relationships.filter(r=>r.source===id&&r.type==='Aggregation').map(r=>r.target);
+ const contents=children('canon');
  const box=(id,x,y,w,h,sz,t,c)=>{
-  const containsCanon=canon&&id===canon.source;
   const a=w/2,b=h/2,k=8,type=by(id).type;
   const d={
    Grouping:`M-${a} -${b}h${.35*w}l8 7H${a}V${b}H-${a}ZM-${a} ${7-b}H${a}`,
    Principle:`M${k-a} -${b}H${a-k}l${k} ${k}V${b-k}l-${k} ${k}H${k-a}l-${k} -${k}V${k-b}Z`,
-   Resource:`M-${a} -${b}H${a}V${b}H-${a}Z`
+   Resource:`M-${a} -${b}H${a}V${b}H-${a}Z`,
+   DataObject:`M-${a} -${b}H${a}V${b}H-${a}ZM-${a} ${8-b}H${a}`
   }[type];
-  const attr=`stroke="${c}" stroke-width="${id==='canon'?1.25:1.6}" stroke-linejoin="round" fill="${c}" fill-opacity="${id==='canon' ? .16 : .08}"`;
-  const content=containsCanon
-   ? lines(t,0,-b+23,sz,ink,600)+box(canon.target,0,15,Math.min(w*.61,202),38,phone?15:mid?15.5:17,by(canon.target).name,c)
-   : lines(t,0,type==='Grouping'?4:6,sz,id==='canon'?'#9cddff':ink,id==='canon'?650:540);
-  return open(id)+`<g transform="translate(${x} ${y})">${d?`<path d="${d}" ${attr}/>`:`<rect x="-${a}" y="-${b}" width="${w}" height="${h}" rx="12" ${attr}/>`}${type==='Grouping'?'':icon(type,a-22,-b+5,15,c)}${content}</g></g>`
+  const attr=`stroke="${c}" stroke-width="${id==='canon'||type==='DataObject'?1.25:1.6}" stroke-linejoin="round" fill="${c}" fill-opacity="${type==='DataObject' ? .12 : .08}"`;
+  let content;
+  if(id==='memory'){
+   const [child]=children(id);
+   content=lines(t,0,23-b,sz,ink,600)
+    +box(child,0,14,w-22,h-48,phone||mid?16:18,by(child).name,c);
+  }else if(id==='canon'){
+   const edge=10,gap=10,cell=(w-2*edge-gap)/2;
+   content=txt(edge-a,27-b,t,sz,'#a4dfff',650,'start')
+    +`<g aria-hidden="true">${txt(a-edge,27-b,'Data objects',mid||phone?13:14,muted,500,'end')}</g>`
+    +contents.map((child,j)=>box(child,(j-.5)*(cell+gap),14,cell,h-48,mid||phone?14:16,by(child).name,c)).join('');
+  }else{
+   content=lines(t,0,type==='Grouping'||type==='DataObject'?4:6,sz,ink,540);
+  }
+  return open(id)+`<g transform="translate(${x} ${y})">${d?`<path d="${d}" ${attr}/>`:`<rect x="-${a}" y="-${b}" width="${w}" height="${h}" rx="12" ${attr}/>`}${glyphs[type]?icon(type,a-22,-b+5,15,c):''}${content}</g></g>`
  };
  const parts=[];
  const add=s=>parts.push(s);
  const divider=y=>add(`<path d="M8 ${y}H${W-8}" stroke="#2b4056" stroke-width="1"/>`);
  const colors=[palette[0],palette[1],palette[2],palette[3],palette[3],palette[4]];
  if(!phone){
-  const L=mid?148:200,w=W-L-10,ys=mid?[65,202,339,479,617,759]:[60,174,288,406,522,641];
-  const hs=mid?[85,92,92,100,108,115]:[84,87,86,92,96,98];
-  divider(mid?408:348);
+  const L=mid?148:200,w=W-L-10,ys=mid?[86,225,352,490,628,762]:[84,214,313,418,526,640];
+  const hs=mid?[146,92,92,100,108,115]:[144,80,82,88,92,98];
+  const memoryWidth=mid?368:474;
+  divider(mid?419:364);
   bands.forEach((set,i)=>{
-   const y=ys[i],cw=w/set.length;
+   const y=ys[i];
+   let left=L;
    if(i<4)add(title(i,y-9));
    if(i===5)add(txt(L-14,y+5,'Game titles',mid?15:17,colors[i],620,'end'));
    set.forEach((id,j)=>{
-    const x=L+(j+.5)*cw;
+    const cw=i===0?(j===0?memoryWidth:(w-memoryWidth)/2):w/set.length;
+    const x=left+cw/2;
+    left+=cw;
     const t=i===2?by(id).name:wrap(id,mid||i>=3);
     const sz=mid?[17,15,13,13.3,12.9,12.2][i]:[21,18,16,16,15.7,15.5][i];
     add(box(id,x,y,cw-(mid?9:14),hs[i],sz,t,colors[i]))
@@ -115,14 +134,14 @@ function diagram(m,layout='wide',exporting=false){
    const cols=i===0?1:2,cell=(W-12)/cols,h=[57,82,70,89,91][i];
    list.forEach((id,j)=>{
     const s=i===0||i===2?by(id).name:wrap(id,true);
-    const extra=id==='memory'?36:0;
+    const extra=id==='memory'?96:0;
      add(box(id,6+cell*(j%cols+.5),top+h*(Math.floor(j/cols)+.5)+extra/2,cell-10,h-9+extra,i===0?16:14,s,c));
      top+=extra;
    });
    top+=h*Math.ceil(list.length/cols)+12;
   });
  }
- const accessible=m.rows.map(r=>r.name+' — '+r.members.map(id=>xml(by(id).name)+(canon&&id===canon.source?' (includes Canon)':'')).join(', ')).join('. ')+'. Games — '+bands[5].map(id=>xml(by(id).name)).join(', ');
+ const accessible=m.rows.map(r=>r.name+' — '+r.members.map(id=>xml(by(id).name)+(id==='memory'?' (Canon, data objects: '+contents.map(child=>xml(by(child).name)).join(' and ')+')':'')).join(', ')).join('. ')+'. Games — '+bands[5].map(id=>xml(by(id).name)).join(', ');
  const margin=exporting?30:0;
  return `<svg xmlns="http://www.w3.org/2000/svg" class="${layout}" viewBox="${-margin} ${-margin*3} ${W+2*margin} ${H+margin*4}" role="img" aria-label="${label}. ${accessible}" font-family="Segoe UI, Arial, sans-serif"><title>${head} · ${label}</title>
  <defs><pattern id="grid${key}" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#4a6984" opacity=".29"/></pattern></defs>
