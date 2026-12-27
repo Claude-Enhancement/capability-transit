@@ -5,19 +5,21 @@ module.exports=function checkModel(m,n){
  const el=new Map(m.elements.map(e=>[e.id,e])),all=m.relationships,at=id=>el.get(id)?.type;
  const of=t=>m.elements.filter(e=>e.type===t),rels=t=>all.filter(r=>r.type===t);
  assert.equal(el.size,m.elements.length);assert.equal(new Set(all.map(r=>r.id)).size,all.length);
- assert.equal(of('Grouping').length,3);assert.equal(of('Capability').length,26);
- assert.deepEqual(of('Grouping').map(e=>e.name),n.areas.map(a=>a.name));
- assert.equal(rels('Aggregation').length,38);assert.equal(of('Resource').length,6);
- assert.equal(of('Principle').length,4);assert.equal(m.elements.length,97);
+ require('./groups.cjs').checkGroups(m,n);
+ assert.equal(of('Capability').length,26);
+ assert.deepEqual(of('Grouping').filter(e=>e.line).map(e=>e.name),n.areas.map(a=>a.name));
+ assert.equal(rels('Aggregation').filter(r=>el.get(r.source).line&&at(r.target)==='Capability').length,38);assert.equal(of('Resource').length,6);
+ assert.equal(of('Principle').length,4);assert.equal(m.elements.length,109);
  assert.equal(m.views.length,13);
  assert.equal(new Set(m.views.map(v=>v.key)).size,m.views.length);
  const valid={
-  Aggregation:['Grouping Capability'],Flow:['Capability Capability'],
+  Aggregation:['Grouping Capability','Grouping Grouping','Grouping Process','Grouping DataObject'],Flow:['Capability Capability'],
   Realization:['Process Service','Outcome Goal'],
   Assignment:['ApplicationComponent Role','BusinessActor Role','Role Process','Resource Capability'],
   Triggering:['Event Process','Process Process'],Access:['Process DataObject'],Serving:['Service Process']
  };
  const drawn=new Set(m.views.flatMap(v=>v.nodes.map(n=>n.id)));
+ for(const area of m.functionalMap)for(const id of area.groups)drawn.add(id);
  assert.deepEqual(drawn,new Set(el.keys()));
  for(const r of all){
   assert(el.has(r.source)&&el.has(r.target)&&r.source!==r.target);
@@ -32,7 +34,7 @@ module.exports=function checkModel(m,n){
   }
  }
  for(const c of n.capabilities){
-  const uses=rels('Aggregation').filter(r=>r.target===c.id);
+  const uses=rels('Aggregation').filter(r=>el.get(r.source).line&&r.target===c.id);
   assert.deepEqual(Object.fromEntries(uses.map(r=>[el.get(r.source).line,r.description])),c.uses);
   const proof=m.snapshot.evidence.filter(p=>p.capability===c.id);
   assert.equal(proof.length,1);assert.equal(proof[0].state,c.state);assert.equal(proof[0].observation,c.proof);assert.equal(proof[0].acceptance,c.test);

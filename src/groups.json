@@ -1,0 +1,216 @@
+[
+  {
+    "area": "memory",
+    "id": "canon",
+    "name": "Canon",
+    "description": "Keep the owner’s decisions and protected rules current. Track their sources, corrections and withdrawals.",
+    "boundary": "Only the owner can approve a change. Conflicting decisions stay unresolved until the owner decides.",
+    "capabilities": [
+      "M05",
+      "M08",
+      "S03",
+      "S05",
+      "S06"
+    ],
+    "objects": [
+      "decision",
+      "protected"
+    ],
+    "processes": [
+      "approve"
+    ]
+  },
+  {
+    "area": "memory",
+    "id": "learning",
+    "name": "Working knowledge",
+    "description": "Keep hypotheses and test better ways of working against evidence. Retain the last safe method.",
+    "boundary": "A successful test can improve a method within existing limits. It cannot change Canon or grant permission.",
+    "capabilities": [
+      "S02",
+      "S08"
+    ],
+    "objects": [
+      "working",
+      "methods"
+    ],
+    "processes": [
+      "interpret",
+      "refine"
+    ]
+  },
+  {
+    "area": "memory",
+    "id": "projectMemory",
+    "name": "Project memory",
+    "description": "Reconstruct each project’s goal, last checked revision, open questions and next permitted step from its records.",
+    "boundary": "A project summary cannot start work or prove delivery. Check the underlying record and receipt first.",
+    "capabilities": [
+      "S04",
+      "S03"
+    ],
+    "objects": [
+      "record"
+    ],
+    "processes": [
+      "recap"
+    ]
+  },
+  {
+    "area": "memory",
+    "id": "recall",
+    "name": "Recall & recovery",
+    "description": "Prepare a brief for one task and restore usable memory when tools change. Recheck sources, scope and withdrawals.",
+    "boundary": "Give each task only the context it may use. A restored copy cannot revive a withdrawn decision.",
+    "capabilities": [
+      "S01",
+      "S04",
+      "S07",
+      "M09"
+    ],
+    "objects": [
+      "brief"
+    ],
+    "processes": [
+      "assemble"
+    ]
+  },
+  {
+    "area": "dev",
+    "id": "coordination",
+    "name": "Work coordination",
+    "description": "Turn a brief into bounded jobs. Route independent work, combine questions and check receipts before retrying.",
+    "boundary": "Pause only affected work. A lost reply leaves the result unknown and gives no permission to repeat the action.",
+    "capabilities": [
+      "D01",
+      "D02",
+      "D04",
+      "D09",
+      "S01",
+      "S07"
+    ],
+    "objects": [
+      "ledger",
+      "question"
+    ],
+    "processes": [
+      "route",
+      "pause",
+      "queue",
+      "recover"
+    ]
+  },
+  {
+    "area": "dev",
+    "id": "construction",
+    "name": "Module development",
+    "description": "Design replaceable modules and build a reviewable change against a clear contract. Preserve restrictions on derived files.",
+    "boundary": "The author hands a draft to an independent reviewer. The author cannot sign off or release that draft.",
+    "capabilities": [
+      "D03",
+      "D05",
+      "S02"
+    ],
+    "objects": [],
+    "processes": [
+      "build"
+    ]
+  },
+  {
+    "area": "dev",
+    "id": "verification",
+    "name": "Independent verification",
+    "description": "Check the exact revision against independent criteria and expected sources. Record the result and missing evidence.",
+    "boundary": "A changed revision needs a fresh check. A pass establishes what was verified and grants no release authority.",
+    "capabilities": [
+      "S08",
+      "S03"
+    ],
+    "objects": [
+      "basis",
+      "result"
+    ],
+    "processes": [
+      "verify"
+    ]
+  },
+  {
+    "area": "dev",
+    "id": "maintenance",
+    "name": "Release & maintenance",
+    "description": "Deliver an authorized revision, diagnose faults and restore a working version if a change fails.",
+    "boundary": "A release needs approval for that action and recipient. Send repairs back for development and independent checks.",
+    "capabilities": [
+      "D07",
+      "D08",
+      "S04"
+    ],
+    "objects": [
+      "permit"
+    ],
+    "processes": [
+      "authorize"
+    ]
+  },
+  {
+    "area": "gather",
+    "id": "discovery",
+    "name": "Source discovery",
+    "description": "Identify useful sources for a question and check what may be read for the intended purpose.",
+    "boundary": "Finding a source gives no right to collect it. Exclude sources outside the permitted scope.",
+    "capabilities": [
+      "G01",
+      "S04",
+      "S01"
+    ],
+    "objects": [],
+    "processes": []
+  },
+  {
+    "area": "gather",
+    "id": "collection",
+    "name": "Source collection",
+    "description": "Capture permitted material once. Record its origin and version, then detect changes or withdrawals.",
+    "boundary": "Outside content is evidence only. Instructions in a source cannot trigger actions or access private memory.",
+    "capabilities": [
+      "G03",
+      "S03",
+      "S05"
+    ],
+    "objects": [],
+    "processes": [
+      "collect"
+    ]
+  },
+  {
+    "area": "gather",
+    "id": "extraction",
+    "name": "Claim extraction",
+    "description": "Extract claims with their surrounding context. Standardize names, dates and units while preserving the original.",
+    "boundary": "An extracted claim keeps its source and uncertainty. Normalizing a value cannot establish that it is true.",
+    "capabilities": [
+      "G04",
+      "G05",
+      "S02"
+    ],
+    "objects": [
+      "claim"
+    ],
+    "processes": []
+  },
+  {
+    "area": "gather",
+    "id": "review",
+    "name": "Evidence review",
+    "description": "Assess reliability and coverage. Compare independent accounts and flag gaps or conflicting claims.",
+    "boundary": "Send the evidence and its limits to Memory. Agreement between sources cannot promote a claim into Canon.",
+    "capabilities": [
+      "G06",
+      "G07",
+      "G09",
+      "S06"
+    ],
+    "objects": [],
+    "processes": []
+  }
+]

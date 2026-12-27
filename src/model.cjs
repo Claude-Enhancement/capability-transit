@@ -31,10 +31,11 @@ module.exports=function model(data,design) {
  }
  for(const [source,target,name,description] of links)relate({source,type:'Flow',target,name,description});
  design.relationships.forEach(relate);
+ const functionalMap=require('./groups.cjs').addGroups(add,relate);
  const evidence=capabilities.map(c=>({capability:c.id,state:c.state,observation:c.proof,acceptance:c.test,source:data.refs[c.ref][0]}));
  const scope='Public design';
  const result={format:'Capability Transit project JSON',language:'ArchiMate',version:'4',specification:'The Open Group C260',scope,
-  status:'Proposed target architecture',elements,relationships,assessment:require('./assessment.json'),
+  status:'Proposed target architecture',elements,relationships,functionalMap,assessment:require('./assessment.json'),
   snapshot:{date:data.snapshot,states:data.states,evidence}};
  result.views=require('./views.cjs')(data,result);
  for(const v of result.views){
@@ -48,7 +49,7 @@ module.exports=function model(data,design) {
    e.start??=e.s;e.end??=e.t;e.relationship=[e.s,e.kind,e.t].join('-');
    if(!edges.has(e.relationship)||refs.get(e.start)!==e.s||refs.get(e.end)!==e.t)throw Error('Bad view link '+v.key+' '+e.relationship);
   }
-  if(v.key==='10')v.memberships=relationships.filter(r=>r.type==='Aggregation').map(r=>r.id);
+  if(v.key==='10')v.memberships=relationships.filter(r=>r.type==='Aggregation'&&byId.get(r.source).line&&byId.get(r.target).type==='Capability').map(r=>r.id);
  }
  return result;
 };

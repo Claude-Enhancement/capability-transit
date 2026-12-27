@@ -28,29 +28,38 @@ assert.deepEqual(Object.keys(portfolio),['projects','games']);
 assert.equal(portfolio.projects.length,14);
 assert.equal(portfolio.games.length,7);
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(portfolio)).digest('hex'),'00a600b407d4a2b6f741ecfcc96c2ac2914af517709142b6b31e84b089f73027');
-const expected=['Memory','Canon','Approved knowledge','Protected rules','Development & maintenance','Data gathering','Continuous evolution','Security','Test and verification','Modularity & composability','Infrastructure','Software tools','Dashboards','Pipelines','Finance','Law',...portfolio.projects,...portfolio.games];
-const views=body.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" class="(?:wide|mid|phone)"[\s\S]*?<\/svg>/g);
-assert.equal(views.length,3);
-for(const v of views){
- const items=[...v.matchAll(/<g data-id="([\w-]+)"[^>]*><title>.+? · (.*?)<\/title>/g)];
- assert.deepEqual(items.map(i=>i[2].replaceAll('&amp;','&')).sort(),expected.slice().sort());
- assert.equal(new Set(items.map(i=>i[1])).size,37);
- assert(v.includes('<g data-id="memory"><title>Grouping · Memory</title>'));
- assert(v.includes('<g data-id="canon"><title>Grouping · Canon</title>'));
- assert.deepEqual(items.filter(i=>i[0].includes('Data object · ')).map(i=>i[1]),['decision','protected']);
- const parents=[],hierarchy=[];
- for(const tag of v.matchAll(/<g\b[^>]*>|<\/g>/g)){
-  if(tag[0]==='</g>'){parents.pop();continue}
-  const id=tag[0].match(/data-id="([^"]+)"/)?.[1];
-  if(id&&parents.some(Boolean))hierarchy.push([parents.findLast(Boolean),id]);
-  parents.push(id);
+const overview=require('./src/outline.cjs').overview(m,portfolio);
+const main=body.match(/<main id="canvas">([\s\S]*?)<\/main>/)[1];
+const esc=s=>s.replaceAll('&','&amp;');
+const nodeIds=html=>[...html.matchAll(/data-id="([\w-]+)"/g)].map(t=>t[1]);
+const groups=m.functionalMap.flatMap(g=>g.groups);
+const inventory=[...overview.rows.flatMap(r=>r.members),...groups,...portfolio.games.map((_,i)=>'game'+i)].sort();
+assert.deepEqual(nodeIds(main).sort(),inventory);
+assert.deepEqual(nodeIds(body.split('<div class="print">')[1]).sort(),inventory);
+assert.equal((main.match(/<section /g)||[]).length,4);
+assert.equal((main.match(/<details name="group"/g)||[]).length,12);
+assert(!/<details[^>]+ open|<script|<iframe|undefined|\bNaN\b/i.test(body));
+assert(body.includes("script-src 'none'"));
+for(const item of overview.elements)assert(main.includes(esc(item.name)),item.id);
+for(const id of groups){
+ const g=m.elements.find(e=>e.id===id);
+ const section=main.split('<details name="group" data-id="'+id+'">')[1].split('</details>')[0];
+ assert(section.includes('<summary>'+esc(g.name)));
+ assert(section.includes(esc(g.description))&&section.includes(esc(g.boundary)));
+ const refs=m.relationships.filter(r=>r.source===id&&r.type==='Aggregation').map(r=>r.target);
+ assert.deepEqual([...section.matchAll(/data-ref="(\w+)"/g)].map(t=>t[1]).sort(),refs.sort());
+ for(const key of refs){
+  const element=m.elements.find(e=>e.id===key);
+  assert(section.includes(esc(element.name)));
+  if(element.type==='Capability'){
+   const state=a.find(c=>c.id===key).state;
+   const line=section.split('<li data-ref="'+key+'">')[1].split('</li>')[0];
+   assert(line.includes('class="state '+state+'"')&&line.includes(n.states[state][0]));
+  }
  }
- assert.deepEqual(hierarchy,[['memory','canon'],['canon','decision'],['canon','protected']]);
- assert.deepEqual([...v.matchAll(/data-row="(.*?)"/g)].map(t=>t[1]),['Areas','Principles','Resources','Projects']);
- assert.equal(items.filter(i=>/^project\d+$/.test(i[1])).length,14);
- assert.equal(items.filter(i=>/^game\d+$/.test(i[1])).length,7);
 }
-assert(!/undefined|\bNaN\b|<iframe|<script\s+src=/i.test(body));
+assert.deepEqual(overview.progress.groups.map(g=>g.total),[11,14,13,26]);
+assert.equal(overview.progress.shared,8);
 const chrome=process.env.CHROME_BIN||'google-chrome';
 for(const hash of ['','map','architecture/09','notation','progress']){
  const url=pathToFileURL(path.resolve('dist/index.html')).href+'#'+hash;
@@ -60,6 +69,7 @@ for(const hash of ['','map','architecture/09','notation','progress']){
  assert.equal((dom.match(/<main\b/g)||[]).length,1);
  assert(dom.includes('download="Architecture-ArchiMate.svg"'));
  assert(dom.includes('href="data:image/svg+xml'));
+ assert.equal((dom.match(/<details name="group"/g)||[]).length,12);
  assert(dom.includes('14 projects')&&dom.includes('7 games'));
 }
-console.log('Single ArchiMate 4 board, approved labels, three screen layouts and old bookmarks passed.');
+console.log('Single ArchiMate 4 board, 12 native disclosures, approved labels, dated capability evidence and old bookmarks passed.');
