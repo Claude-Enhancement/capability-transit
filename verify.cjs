@@ -28,13 +28,16 @@ assert.deepEqual(Object.keys(portfolio),['projects','games']);
 assert.equal(portfolio.projects.length,14);
 assert.equal(portfolio.games.length,7);
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(portfolio)).digest('hex'),'00a600b407d4a2b6f741ecfcc96c2ac2914af517709142b6b31e84b089f73027');
-const expected=['Memory','Development & maintenance','Data gathering','Continuous evolution','Security','Test and verification','Modularity & composability','Infrastructure','Software tools','Dashboards','Pipelines','Finance','Law',...portfolio.projects,...portfolio.games];
+const expected=['Memory','Canon','Development & maintenance','Data gathering','Continuous evolution','Security','Test and verification','Modularity & composability','Infrastructure','Software tools','Dashboards','Pipelines','Finance','Law',...portfolio.projects,...portfolio.games];
 const views=body.match(/<svg xmlns="http:\/\/www.w3.org\/2000\/svg" class="(?:wide|mid|phone)"[\s\S]*?<\/svg>/g);
 assert.equal(views.length,3);
 for(const v of views){
  const items=[...v.matchAll(/<g data-id="([\w-]+)"[^>]*><title>.+? · (.*?)<\/title>/g)];
  assert.deepEqual(items.map(i=>i[2].replaceAll('&amp;','&')).sort(),expected.slice().sort());
- assert.equal(new Set(items.map(i=>i[1])).size,34);
+ assert.equal(new Set(items.map(i=>i[1])).size,35);
+ assert(v.includes('<g data-id="memory"><title>Grouping · Memory</title>'));
+ assert(v.includes('<g data-id="canon"><title>Grouping · Canon</title>'));
+ assert.equal(items.filter(i=>i[1]==='canon').length,1);
  assert.deepEqual([...v.matchAll(/data-row="(.*?)"/g)].map(t=>t[1]),['Areas','Principles','Resources','Projects']);
  assert.equal(items.filter(i=>/^project\d+$/.test(i[1])).length,14);
  assert.equal(items.filter(i=>/^game\d+$/.test(i[1])).length,7);
